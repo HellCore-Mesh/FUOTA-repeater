@@ -266,7 +266,7 @@ kérdezhető le, pl. `get name`.
 - **FUOTA tests:** minden kódfeltöltésnél lefut: tesztek és próbafordítás minden eszközre, titkok nélkül.
 - **FUOTA release:** *Actions → FUOTA release → Run workflow*. Teszteli és lefordítja a firmware-t, majd release-t készít angol és magyar
   leírással. A build szám legyen nagyobb az előzőnél. Ha egy eszköz nem fordul le, semmi sem jelenik meg.
-- **Frissítőcsomag (`.mcf`):** a `prev_build` mezőbe írd egy korábbi, itt kiadott, azonos MeshCore verziójú build számát. Ehhez a `fuota_release.key` tartalma
+- **Frissítőcsomag (`.mcf`):** a `prev_build` mezőbe írd egy korábbi, itt kiadott build számát (`113`), másik MeshCore verziónál a teljes címkéjét (`v1.18.0-hcfb113`). Ehhez a `fuota_release.key` tartalma
   kerüljön a `FUOTA_SIGNING_KEY` secretbe (*Settings → Secrets and variables → Actions*). Magát a kulcsfájlt soha ne töltsd fel.
 - **Helyben fordított firmware kiadása:** a **GitHub: Release a kész buildből** task ([GitHub CLI](https://cli.github.com) kell hozzá).
 

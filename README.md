@@ -266,7 +266,7 @@ Commands marked 🔌 only work on the serial console. `<...>` is required, `[...
 - **FUOTA tests:** runs on every code push: tests and a trial build for every device, without secrets.
 - **FUOTA release:** *Actions → FUOTA release → Run workflow*. It tests and builds the firmware, then creates a release with English and
   Hungarian notes. Use a build number higher than the previous one. If one device fails to build, nothing is published.
-- **Update packages (`.mcf`):** put the number of an earlier build released here, with the same MeshCore version, in `prev_build`. This needs the content of
+- **Update packages (`.mcf`):** put the number of an earlier build released here (`113`) in `prev_build`, or its full tag (`v1.18.0-hcfb113`) if it has another MeshCore version. This needs the content of
   `fuota_release.key` in the `FUOTA_SIGNING_KEY` secret (*Settings → Secrets and variables → Actions*). Never commit the key file itself.
 - **Publishing a local build:** the **GitHub: Release a kész buildből** task (needs the [GitHub CLI](https://cli.github.com)).
 
