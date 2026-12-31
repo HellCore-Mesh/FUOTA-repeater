@@ -32,19 +32,18 @@ Alap: [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0.
 | Heltec T096 | `heltec_t096` | 52 KB |
 | Heltec T114 ✅ tesztelve | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
-| Seeed SenseCAP T1000-E | `t1000e` | 48 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
 
 ## Telepítés az eszközre
 
 Az első telepítés mindig USB-n megy, utána már LoRán is frissíthető.
 
-- **T096, T114, T1000-E, RAK3401:** nyomd meg kétszer gyorsan a RESET gombot, és másold a `.uf2` fájlt a megjelenő meghajtóra.
+- **T096, T114, RAK3401:** nyomd meg kétszer gyorsan a RESET gombot, és másold a `.uf2` fájlt a megjelenő meghajtóra.
 - **V4:** írd a `-merged.bin` fájlt a `0x0` címre (esptool, vagy a **FUOTA: Flash (repeater)** task).
 
 **Telepítés után cseréld le az admin jelszót** (`password <új>`): a MeshCore alap jelszava minden eszközön `password`.
 
-> ⚠️ T096, T114, T1000-E és RAK3401 eszközön ne menjen el a táp a kb. 20 másodperces telepítés közben: utána csak USB-n javítható.
+> ⚠️ T096, T114 és RAK3401 eszközön ne menjen el a táp a kb. 20 másodperces telepítés közben: utána csak USB-n javítható.
 
 ## Firmware készítése
 
@@ -59,7 +58,7 @@ Kell hozzá: VS Code, vagy csak egy terminál. A többit a builder telepíti.
 
 | Kész fájl | Mire jó |
 |---|---|
-| `.uf2` | T096, T114, T1000-E, RAK3401: telepítés USB-n |
+| `.uf2` | T096, T114, RAK3401: telepítés USB-n |
 | `-ota.zip` | ugyanezek: frissítés Bluetooth-on, a `start ota` parancs után, Nordic DFU appal |
 | `-merged.bin` | V4: első telepítés USB-n |
 | `.bin` | V4: frissítés WiFi-n, a `start ota` parancs után |
