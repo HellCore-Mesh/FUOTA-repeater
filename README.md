@@ -1,5 +1,8 @@
 **English** | [Magyar](README.hu.md)
 
+## Support
+Ifbyou like my work, buy mena coffee: **[wise.com/pay/me/istvane132](https://wise.com/pay/me/istvane132)**
+
 # HellCore FUOTA – MeshCore 1.19.0
 
 **MeshCore repeater** firmware that updates over LoRa, node to node, and the builder that makes it.
@@ -28,19 +31,18 @@ Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0.
 | Heltec T096 | `heltec_t096` | 52 KB |
 | Heltec T114 ✅ tested | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
-| Seeed SenseCAP T1000-E | `t1000e` | 48 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
 
 ## Installing on a device
 
 The first install is always over USB. After that the device can be updated over LoRa.
 
-- **T096, T114, T1000-E, RAK3401:** press RESET twice quickly and copy the `.uf2` file to the drive that appears.
+- **T096, T114, RAK3401:** press RESET twice quickly and copy the `.uf2` file to the drive that appears.
 - **V4:** write the `-merged.bin` file to address `0x0` (esptool, or the **FUOTA: Flash (repeater)** task).
 
 **After installing, change the admin password** (`password <new>`): the MeshCore default is `password` on every device.
 
-> ⚠️ On T096, T114, T1000-E and RAK3401, do not lose power during the install, which takes about 20 seconds: recovery is then only possible over USB.
+> ⚠️ On T096, T114 and RAK3401, do not lose power during the install, which takes about 20 seconds: recovery is then only possible over USB.
 
 ## Building the firmware
 
@@ -55,7 +57,7 @@ You need VS Code, or just a terminal. The builder installs everything else. Its 
 
 | Output file | Use |
 |---|---|
-| `.uf2` | T096, T114, T1000-E, RAK3401: install over USB |
+| `.uf2` | T096, T114, RAK3401: install over USB |
 | `-ota.zip` | the same devices: update over Bluetooth, after `start ota`, with a Nordic DFU app |
 | `-merged.bin` | V4: first install over USB |
 | `.bin` | V4: update over WiFi, after `start ota` |
