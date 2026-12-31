@@ -1,0 +1,15 @@
+# titkok – SOHA ne kerüljenek fel
+*.key
+*.gpg
+*.pem
+titkok.ini
+.env
+
+# helyi build
+.venv/
+.build/
+out/
+dist/
+__pycache__/
+*.tar.gz
+*.deb
