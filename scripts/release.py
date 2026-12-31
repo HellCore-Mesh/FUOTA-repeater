@@ -2,7 +2,7 @@
 """A kiadás címkéje, címe, kétnyelvű leírása és a frissítőcsomagok.
 A workflow (.github/workflows/release.yml) és a helyi builder (scripts/builder.py release) is ezt használja.
 
-  python3 scripts/release.py check --build 114 [--prev 113]
+  python3 scripts/release.py check --build 114 [--prev 113 | --prev v1.18.0-hcfb113]
   python3 scripts/release.py tag   --build 114
   python3 scripts/release.py title --build 114
   python3 scripts/release.py mcf   --build 114 --prev 113 --dist dist --old prev --key <fájl>
@@ -11,6 +11,7 @@ A workflow (.github/workflows/release.yml) és a helyi builder (scripts/builder.
 import argparse, glob, json, os, re, subprocess, sys, tempfile
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PREV_FILE = os.path.join(TOP, ".prev-tag")
 REPO_URL = "https://github.com/HellCore-Mesh/FUOTA-repeater"
 TESTED = {"heltec_t114": ("1.19.0",)}       # eszközön kipróbálva: board -> MeshCore verziók. Sikeres teszt után bővítsd.
 
@@ -37,7 +38,16 @@ def number(label):
     return n
 
 
+def full_tag(label):
+    """Teljes kiadáscímke (v1.18.0-hcfb113) -> (MeshCore verzió, build szám); sima build számra None.
+    A prev_build így másik MeshCore verzió kiadására is mutathat."""
+    m = re.fullmatch(r"[vV]?([0-9]+\.[0-9]+\.[0-9]+)-hcfb([0-9]+)", str(label).strip())
+    return (m.group(1), number(m.group(2))) if m else None
+
+
 def tag(folder, build):
+    if full_tag(build):
+        return "v%s-hcfb%d" % full_tag(build)
     return "v%s-hcfb%d" % (cfg(folder)["meshcore_version"], number(build))
 
 
@@ -67,6 +77,11 @@ def notes(folder, build, _number=None, dist=None):
     mv, sha = c["meshcore_version"], c["meshcore_ref"]
     tested = mv in TESTED["heltec_t114"]
     mcf = bool(glob.glob(os.path.join(dist, "*.mcf")))
+    prev = ""       # melyik kiadásról indulnak a csomagok: a make_mcf írja le
+    if mcf and os.path.isfile(PREV_FILE):
+        with open(PREV_FILE, encoding="utf-8") as f:
+            prev = f.read().strip()
+    cross = bool(full_tag(prev)) and full_tag(prev)[0] != mv
     if tested:
         t_en = ("- ✅ **Heltec T114: tested successfully on real hardware**, both with updates spreading from node to node over LoRa and with "
                 "a **directed remote update** aimed at a chosen repeater.\n- ⚠️ T096, T1000-E, RAK3401 and V4: not yet tested on hardware.")
@@ -102,8 +117,10 @@ def notes(folder, build, _number=None, dist=None):
           "- Updates signed by HellCore are **installed automatically** 30–45 minutes after download, or at once when a directed update asks for it. "
           "Turn this off with `fuota auto off`; then only `fuota apply` installs.",
           "- An `.mcf` fits exactly one old build of one device type and one MeshCore edition. %s" % (
-              "Packages from the previous build are attached." if mcf else "This release has none attached; use the files above."),
-          "- To move between the 1.18 and 1.19 editions, install over USB, Bluetooth or WiFi.",
+              ("Packages starting from `%s` are attached." % prev if prev else "Packages from the previous build are attached.") if mcf else "This release has none attached; use the files above."),
+          ("- The attached packages move `%s` repeaters to MeshCore %s over LoRa. **This version change has not been tested on hardware yet**; "
+           "try it first on a repeater you can reach over USB." % (prev, mv)) if cross else
+          "- To move between MeshCore versions without a matching `.mcf`, install over USB, Bluetooth or WiFi.",
           "- On nRF52 devices do not cut the power during the install, which takes about 20 seconds.",
           "- Check the state with `fuota status`, go back with `fuota rollback`.", ""]
     hu = ["---", "", "# Magyar", "",
@@ -129,8 +146,10 @@ def notes(folder, build, _number=None, dist=None):
           "- A HellCore által aláírt frissítést a repeater a letöltés után 30–45 perccel **magától telepíti**, irányított frissítésnél a kérésre azonnal. "
           "Kikapcsolás: `fuota auto off`; ezután csak a `fuota apply` telepít.",
           "- Egy `.mcf` pontosan egy eszköztípus egy régi buildjéhez és egy MeshCore-kiadáshoz jó. %s" % (
-              "Az előző buildről induló csomagok mellékelve." if mcf else "Ehhez a kiadáshoz nincs mellékelve; használd a fenti fájlokat."),
-          "- Az 1.18-as és az 1.19-es kiadás között USB-n, Bluetoothon vagy WiFin válts.",
+              ("A `%s` kiadásról induló csomagok mellékelve." % prev if prev else "Az előző buildről induló csomagok mellékelve.") if mcf else "Ehhez a kiadáshoz nincs mellékelve; használd a fenti fájlokat."),
+          ("- A mellékelt csomagok a `%s` kiadású repeatereket LoRán viszik át MeshCore %s-ra. **Ez a verzióváltás eszközön még nincs tesztelve**; "
+           "először olyan repeateren próbáld ki, amelyhez USB-n hozzáférsz." % (prev, mv)) if cross else
+          "- MeshCore verziót megfelelő `.mcf` nélkül USB-n, Bluetoothon vagy WiFin válts.",
           "- nRF52-es eszközön ne szakadjon meg a táp a kb. 20 másodperces telepítés közben.",
           "- Állapot: `fuota status`, visszalépés: `fuota rollback`.", "",
           "---", "", "© 2026 HellCore-Mesh · hellcore@zohomail.eu · %s · Third-party licences: `THIRD-PARTY-LICENSES.txt`" % REPO_URL]
@@ -152,20 +171,26 @@ def make_mcf(folder, build, prev, dist, old_dir, key):
         if pubkey(h) != pubkey(os.path.join(folder, "repeater", "keys", "fuota_pubkey.h")):
             sys.exit("a FUOTA_SIGNING_KEY nem a repeater/keys/fuota_pubkey.h párja: a repeaterek elutasítanák a csomagot")
     made = 0
+    mv = cfg(folder)["meshcore_version"]
+    pmv, pnum = full_tag(prev) or (mv, number(prev))
     for b in boards(folder):
         ext = ".uf2" if b["platform"] == "nrf52" else ".bin"
-        name = lambda n: "hellcore-%s-repeater-v%s-hcfb%d%s" % (b["id"], cfg(folder)["meshcore_version"], number(n), ext)
-        old, new = os.path.join(old_dir, name(prev)), os.path.join(dist, name(build))
+        name = lambda m, n: "hellcore-%s-repeater-v%s-hcfb%d%s" % (b["id"], m, n, ext)
+        old, new = os.path.join(old_dir, name(pmv, pnum)), os.path.join(dist, name(mv, number(build)))
         if not os.path.isfile(old) or not os.path.isfile(new):
             print("::warning::%s: nincs régi vagy új firmware, csomag nem készül" % b["id"])
             continue
-        r = subprocess.run(tool + ["make", "--key", key, "--old", old, "--new", new, "--target", b["fuota"]["target"], "--from", str(number(prev)),
+        r = subprocess.run(tool + ["make", "--key", key, "--old", old, "--new", new, "--target", b["fuota"]["target"], "--from", str(pnum),
                                    "--to", str(number(build)), "--max-patch", str(b["fuota"]["max_patch"]), "--out",
-                                   os.path.join(dist, "hellcore-%s-repeater-b%s-to-b%s.mcf" % (b["id"], prev, build))])
+                                   os.path.join(dist, "hellcore-%s-repeater-b%s-to-b%s.mcf" % (b["id"], pnum, build))])
         if r.returncode:
             print("::warning::%s: a csomag nem készült el (túl nagy a változás?), USB-n frissítendő" % b["id"])
         else:
             made += 1
+    if not made:
+        sys.exit("::error::egyetlen frissítőcsomag sem készült el")
+    with open(PREV_FILE, "w", encoding="utf-8") as f:
+        f.write(tag(folder, prev))
     print("%d frissítőcsomag készült" % made)
 
 
@@ -177,12 +202,16 @@ def main():
         p.add_argument(x, default="")
     a = p.parse_args()
     try:
-        number(a.build)
-        if a.prev and number(a.prev) >= number(a.build):
+        if full_tag(a.build):
+            if a.cmd != "tag":
+                raise ValueError("a build_number csak szám legyen, pl. 114")
+        else:
+            number(a.build)
+        if a.prev and (full_tag(a.prev) or (0, number(a.prev)))[1] >= number(a.build):
             raise ValueError("a prev_build kisebb legyen, mint a build_number")
     except ValueError as e:
         sys.exit("::error::%s" % e)
-    a.build, a.prev = a.build.strip().lstrip("bBvV"), a.prev.strip().lstrip("bBvV")
+    a.build, a.prev = (x.strip() if full_tag(x) else x.strip().lstrip("bBvV") for x in (a.build, a.prev))
     folder = TOP
     if a.cmd == "check":
         print("%s: %s" % (tag(folder, a.build), title(folder, a.build)))
