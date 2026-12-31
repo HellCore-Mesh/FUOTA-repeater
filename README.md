@@ -1,7 +1,7 @@
 **English** | [Magyar](README.hu.md)
 
 ## Support
-Ifbyou like my work, buy mena coffee: **[wise.com/pay/me/istvane132](https://wise.com/pay/me/istvane132)**
+If you like my work, buy mena coffee: **[wise.com/pay/me/istvane132](https://wise.com/pay/me/istvane132)**
 
 # HellCore FUOTA – MeshCore 1.19.0
 
