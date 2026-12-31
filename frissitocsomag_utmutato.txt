@@ -30,7 +30,7 @@ Fontos szabályok:
 2. EGYSZERI ELŐKÉSZÍTÉS
 -----------------------
 a) A projekt megnyitása VS Code-ban (előtte egyszer: python3 scripts/builder.py ci):
-   File -> Open Folder... -> a 1.18 mappa
+   File -> Open Folder... -> a 1.19 mappa
    (Vagy: File -> Open Workspace from File... -> HellCore-FUOTA.code-workspace)
    Ha a VS Code rákérdez az automatikus taskokra: Allow.
 
@@ -65,7 +65,7 @@ Példa: két T114 fut b107-en, a mai módosításokat b114-ként küldöd ki.
    Ctrl+Shift+B (vagy Terminal -> Run Build Task...) -> FUOTA: Build (repeater)
      "FUOTA repeater: melyik eszköz?" -> Heltec T114
      "Build szám"    -> 114
-   Eredmény: out/repeater/b114/hellcore-heltec_t114-repeater-v1.18.0-hcfb114.uf2
+   Eredmény: out/repeater/b114/hellcore-heltec_t114-repeater-v1.19.0-hcfb114.uf2
    A végén a builder kiírja a méretet. nRF52-n legfeljebb 368 KB lehet.
 
 3. lépés – Frissítőcsomag készítése
@@ -76,7 +76,7 @@ Példa: két T114 fut b107-en, a mai módosításokat b114-ként küldöd ki.
      "A csomópontokon most futó build száma"   -> 107
      "Build szám"                              -> 114
    Eredmény: out/repeater/b114/hellcore-heltec_t114-repeater-b107-to-b114.mcf
-   Ehhez kell az out/repeater/b107/hellcore-heltec_t114-repeater-v1.18.0-hcfb107.uf2 és a b114 is.
+   Ehhez kell az out/repeater/b107/hellcore-heltec_t114-repeater-v1.19.0-hcfb107.uf2 és a b114 is.
    Ha ezt írja: "patch is ... bytes, the nodes can store only ..." -> a csomag túl nagy, lásd 7. pont.
 
 4. lépés – Feltöltés a seed node-ra
@@ -106,7 +106,7 @@ Példa: két T114 fut b107-en, a mai módosításokat b114-ként küldöd ki.
    - Időigény kint: egy 10–30 KB-os csomag hopponként kb. fél–1 óra, rossz vételnél több.
 
 6. lépés – Ellenőrzés
-   Minden node-on:  ver           -> v1.18.0 ...
+   Minden node-on:  ver           -> v1.19.0 ...
                     fuota status  -> "FUOTA b114 ..."
    A b107-es UF2-t és a b114-öt is tartsd meg: a következő (b114 -> b115) frissítőcsomaghoz a b114 kell.
 

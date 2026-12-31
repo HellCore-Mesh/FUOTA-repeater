@@ -3,7 +3,7 @@
   "tasks": [
     {
       "label": "HellCore: Telepítés (setup)",
-      "detail": "Python, Git, PlatformIO, a MeshCore 1.18.0 és az ESP32 / nRF52 fordítók letöltése (mappa megnyitásakor magától fut)",
+      "detail": "Python, Git, PlatformIO, a MeshCore 1.19.0 és az ESP32 / nRF52 fordítók letöltése (mappa megnyitásakor magától fut)",
       "type": "process",
       "command": "sh",
       "args": [

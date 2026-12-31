@@ -1,7 +1,7 @@
 # Repeater FUOTA-val
 
 Build: **Ctrl+Shift+B → FUOTA: Build (repeater)**, vagy `sh scripts/run.sh build --target heltec_t096:repeater --build 114`
-Kimenet: `out/repeater/b<szám>/hellcore-<eszköz>-repeater-v1.18.0-hcfb<szám>.uf2`, V4-en `.bin` és `-merged.bin`.
+Kimenet: `out/repeater/b<szám>/hellcore-<eszköz>-repeater-v1.19.0-hcfb<szám>.uf2`, V4-en `.bin` és `-merged.bin`.
 Eszközök: `repeater/boards.json` (V4, T114, T096, T1000-E, RAK3401). Első telepítés USB-n, utána LoRán frissül: `frissitocsomag_utmutato.txt`.
 
 ## Eszközjelzők

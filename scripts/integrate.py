@@ -3,7 +3,7 @@
 HellCore FUOTA builder – beépítés egy tiszta meshcore-dev/MeshCore checkoutba:
   * FUOTA (src/helpers/fuota), külső érzékelők és lowpower (src/helpers/hcext) a repeaterbe;
   * minden boardra egy 'hc_<board>_fuota' PlatformIO env;
-  * a verzió: <MeshCore verzió>-hcfb<build>, pl. v1.18.0-hcfb111.
+  * a verzió: <MeshCore verzió>-hcfb<build>, pl. v1.19.0-hcfb111.
 
   python3 scripts/integrate.py --meshcore .build/meshcore --build 124 [--only heltec_v4,t1000e]
 A végén minden env-hez kiír egy sort:  ENV <board> <szerep> <env> <platform> <verzió>
@@ -325,12 +325,12 @@ def wire_server_version(mc):
     if "HellCore: teljes" in open(p, encoding="utf-8").read():
         return
     edit(p, "  free(version);\n",
-         "  free(version);\n  if (strstr(firmware_version, \"-hc\") != NULL) {   // HellCore: teljes verzió, pl. v1.18.0-hcfb111\n"
+         "  free(version);\n  if (strstr(firmware_version, \"-hc\") != NULL) {   // HellCore: teljes verzió, pl. v1.19.0-hcfb111\n"
          "    snprintf(_version_info, sizeof(_version_info), \"%s\", firmware_version);\n  }\n")
 
 
 def firmware_version(mc, build):
-    """'<MeshCore verzió>-hcfb<build>', pl. v1.18.0-hcfb111. Az alap verziót a MeshCore forrásából olvassa."""
+    """'<MeshCore verzió>-hcfb<build>', pl. v1.19.0-hcfb111. Az alap verziót a MeshCore forrásából olvassa."""
     src = os.path.join(mc, "examples", "simple_repeater", "MyMesh.h")
     m = re.search(r'#define\s+FIRMWARE_VERSION\s+"(v?\d+(?:\.\d+)+)', open(src, encoding="utf-8").read())
     if not m:
@@ -380,7 +380,7 @@ def add_env(mc, pio, b, role, base, fuota, ld, build):
     if not b.get("device"):
         die("%s: hiányzik a \"device\" (boards.json), pl. [\"HAS_T096\"]" % b["id"])
     flags = ["-D HELLCORE_VERSION='\"%s\"'" % VERSION, "-D HC_BUILD_NUMBER=%d" % build,
-             "-D FIRMWARE_VERSION='\"%s\"'" % firmware_version(mc, build)]      # pl. v1.18.0-hcfb111
+             "-D FIRMWARE_VERSION='\"%s\"'" % firmware_version(mc, build)]      # pl. v1.19.0-hcfb111
     flags += ["-D %s=1" % x for x in b["device"]]      # eszközjelző: #if defined(HAS_T096) ...
     flags += ["-D %s=1" % fuota["device"],             # FUOTA build: #if defined(HAS_FUOTA_T096) ... (FuotaBoards.h)
               "-D FUOTA_BUILD=%d" % build]             # a többi beállítás: repeater/overlay/fuota_src/FuotaBoards.h

@@ -1,9 +1,9 @@
 [English](README.md) | **Magyar**
 
-# HellCore FUOTA – MeshCore 1.18.0
+# HellCore FUOTA – MeshCore 1.19.0
 
 LoRán, node-ról node-ra frissíthető **MeshCore repeater** firmware és a hozzá tartozó builder.
-Alap: [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.18.0.
+Alap: [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0.
 
 > **Nem nyílt forráskódú.** Használat csak a szerző írásos engedélyével, üzleti célra tilos: [LICENSE](LICENSE).
 
@@ -19,14 +19,14 @@ Alap: [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.18.0.
 - Az aláírt frissítést alapból magától telepíti; kikapcsolás: `fuota auto off`.
 - Külső érzékelők (DHT11, DS18B20, I2C) és mély alvás, parancsból beállítva.
 
-**Teszt:** Heltec T114-en a LoRán terjedő és a távoli, irányított frissítés is sikeres volt a MeshCore 1.19-es változattal, amely ugyanezt a FUOTA-kódot használja. Ez az 1.18-as változat eszközön még nincs tesztelve.
+**Eszközön tesztelve:** Heltec T114-en sikeres a LoRán terjedő és a távoli, irányított frissítés is.
 
 ## Eszközök
 
 | Eszköz | Azonosító | Frissítőcsomag legfeljebb |
 |---|---|---|
 | Heltec T096 | `heltec_t096` | 52 KB |
-| Heltec T114 | `heltec_t114` | 52 KB |
+| Heltec T114 ✅ tesztelve | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
 | Seeed SenseCAP T1000-E | `t1000e` | 48 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
@@ -47,7 +47,7 @@ Az első telepítés mindig USB-n megy, utána már LoRán is frissíthető.
 Kell hozzá: VS Code, vagy csak egy terminál. A többit a builder telepíti.
 
 1. Egyszer, ebben a mappában: `python3 scripts/builder.py ci` (létrehozza a VS Code taskokat).
-   VS Code: *File → Open Folder…* → ez a mappa (`1.18`). A **HellCore: Telepítés (setup)** magától elindul; ha a VS Code rákérdez, engedélyezd.
+   VS Code: *File → Open Folder…* → ez a mappa (`1.19`). A **HellCore: Telepítés (setup)** magától elindul; ha a VS Code rákérdez, engedélyezd.
 2. Saját hálózathoz készíts saját kulcsot (lásd: [Kulcs](#kulcs)).
 3. **Ctrl+Shift+B → FUOTA: Build (repeater)** → eszköz → build szám. A kész fájl: `out/repeater/b<szám>/`
 4. A builder a fordítás előtt megkérdezi, készüljön-e frissítőcsomag is. A régi verziót az `out/repeater` mappából keresi ki:
@@ -151,6 +151,7 @@ kérdezhető le, pl. `get name`.
 |---|---|
 | `set name <név>` | A node neve |
 | `set lat <fok>` / `set lon <fok>` | Koordináták |
+| `set advert.loc none\|share\|prefs` | Hirdetett hely: semmi / GPS / a beállított koordináta |
 | `set advert.interval <perc>` | Helyi hirdetés, 60–240 perc (0 = ki) |
 | `set flood.advert.interval <óra>` | Hálózati hirdetés, 3–168 óra |
 | `set repeat on\|off` | Továbbítás be / ki |
@@ -159,6 +160,7 @@ kérdezhető le, pl. `get name`.
 | `set flood.max.advert <0-64>` | Ugráshatár hirdetésekre |
 | `set loop.detect off\|minimal\|moderate\|strict` | Hurokfelismerés szigorúsága |
 | `set guest.password <jelszó>` | Vendég jelszó |
+| `set ro.password [jelszó]` | Csak olvasási jelszó (üres = ki) |
 | `set allow.read.only on\|off` | Csak olvasó belépés engedése |
 | `set owner.info <szöveg>` | Tulajdonos adatai |
 | `set prv.key <hex>` | Privát kulcs cseréje (utána újraindítás) |
@@ -208,10 +210,14 @@ kérdezhető le, pl. `get name`.
 
 | Parancs | Mit csinál |
 |---|---|
-| `gps` / `gps on` / `gps off` | Állapot / be / ki |
+| `gps` / `gps on` / `gps off` / `gps once` | Állapot / be / ki / egyszeri mérés |
+| `gps fix` / `gps fix_stats` | Utolsó helyzet / statisztika |
+| `gps period [perc]` | Időszakos mód |
+| `gps firstfix [mp]` | Az első helymeghatározás időkorlátja |
 | `gps sync` | Óra beállítása GPS-ről |
 | `gps setloc` | A GPS-helyzet mentése saját helyként |
 | `gps advert [none\|share\|prefs]` | Hirdetett hely forrása |
+| `gps guard [on\|off\|accept]` / `gps fence [m]` / `gps ref` | Elmozdulás figyelése |
 | `gps diag` | Hibakeresési adatok |
 
 ### Érzékelők

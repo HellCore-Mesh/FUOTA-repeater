@@ -1,6 +1,6 @@
 HELLCORE FUOTA REPEATER – CLI PARANCSOK
 =======================================
-HellCore FUOTA builder 1.2.10, MeshCore 1.18.0 (81dbae59).
+HellCore FUOTA builder 1.2.10, MeshCore 1.19.0 (a2921870).
 
 Jelölések:
   <x>        kötelező érték            [x]   elhagyható
@@ -54,6 +54,7 @@ powersaving on | off              nRF52: azonnal alszik, amikor teheti; ESP32: 2
 Minden "set X <érték>" párjának lekérdezése: "get X".
 set name <név>                    a node neve
 set lat <fok> | set lon <fok>     saját koordináták
+set advert.loc none|share|prefs   hirdetett hely: semmi / GPS-ből / a lat-lon beállításból
 set advert.interval <perc>        helyi (zero-hop) hirdetés, 60–240 perc (0 = ki)
 set flood.advert.interval <óra>   flood hirdetés, 3–168 óra
 set repeat on|off                 továbbítás be / ki
@@ -63,6 +64,7 @@ set flood.max.advert <0-64>       hirdetések ugráshatára
 set loop.detect off|minimal|moderate|strict
                                   hurokfelismerés szigorúsága
 set guest.password <jelszó>       vendég jelszó
+set ro.password [jelszó]          csak olvasási jelszó (üres = ki)
 set allow.read.only on|off        csak olvasó belépés engedése
 set owner.info <szöveg>           tulajdonos adatai
 set prv.key <hex>                 privát kulcs cseréje (újraindítás kell)
@@ -114,10 +116,15 @@ region list allowed|denied
 
 --- 1.5 GPS (ha van a boardon) -------------------------------------------------------
 gps                               állapot
-gps on | gps off                  be / ki
+gps on | gps off | gps once       be / ki / egyszeri helymeghatározás
+gps fix | gps fix_stats           utolsó helyzet / statisztika
+gps period [perc]                 időszakos mód
+gps firstfix [mp]                 első helymeghatározás időkorlátja
 gps sync                          óra beállítása GPS-ről
 gps setloc                        a GPS-helyzet mentése saját helyként
 gps advert [none|share|prefs]     hirdetett hely forrása
+gps guard [on|off|accept] | gps fence [méter] | gps ref
+                                  helyzetőr: elmozdulás figyelése
 gps diag                          hibakeresési adatok
 
 --- 1.6 Beépített I2C-érzékelők (MeshCore) -------------------------------------------

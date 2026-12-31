@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bluetooth-os OTA csomag (.zip: manifest.json, firmware.dat, firmware.bin) egy nRF52-es repeater .uf2 fájljából.
 
-  python3 scripts/ota_zip.py out/repeater/b112/hellcore-heltec_t114-repeater-v1.18.0-hcfb112.uf2 [...]
+  python3 scripts/ota_zip.py out/repeater/b112/hellcore-heltec_t114-repeater-v1.19.0-hcfb112.uf2 [...]
 
 A .zip az .uf2 mellé kerül (…-ota.zip). A build magától elkészíti; ez a parancs a régebbi buildekhez kell.
 Az ESP32-es eszközhöz (V4) nem készül: annak az OTA oldala (start ota) a sima .bin fájlt kéri.

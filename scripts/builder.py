@@ -3,7 +3,7 @@
 HellCore FUOTA builder 1.2.10 – LoRán frissíthető MeshCore repeaterek (a VS Code taskok ezt hívják, terminálból is megy).
 Csak Python 3.8+ kell; a többit magától telepíti:
   * .venv/ PlatformIO-val (+ numpy, cryptography, pyserial, esptool)
-  * a MeshCore forrás (meshcore-dev/MeshCore, a hellcore.json meshcore_ref szerint: v1.18.0) -> .build/meshcore
+  * a MeshCore forrás (meshcore-dev/MeshCore, a hellcore.json meshcore_ref szerint: v1.19.0) -> .build/meshcore
   * a fordítókat / SDK-kat a PlatformIO tölti le az első buildnél (~/.platformio)
 
   python3 scripts/builder.py setup
@@ -306,12 +306,12 @@ def build_int(label):
 
 
 def fw_name(bid, role, ver):
-    """A kimeneti fájl neve a teljes verzióval, pl. hellcore-heltec_t096-repeater-v1.18.0-hcfb111"""
+    """A kimeneti fájl neve a teljes verzióval, pl. hellcore-heltec_t096-repeater-v1.19.0-hcfb111"""
     return "hellcore-%s-%s-%s" % (bid, role, ver)
 
 
 def find_out(bid, role, build_no, ext):
-    """A kész firmware (…-v1.18.0-hcfb111, vagy korábbi builderrel készült …-hcf111, …-v1.2.6-b111); None, ha nincs."""
+    """A kész firmware (…-v1.19.0-hcfb111, vagy korábbi builderrel készült …-hcf111, …-v1.2.6-b111); None, ha nincs."""
     pat = re.compile(r"hellcore-%s-%s-v[0-9.]+-(?:hcfb?%d|b%s)%s" % (re.escape(bid), re.escape(role), build_int(build_no),
                                                                      re.escape(str(build_no)), re.escape(ext)))
     found = [f for f in glob.glob(os.path.join(out_dir_of(role, build_no), "hellcore-*")) if pat.fullmatch(os.path.basename(f))]
@@ -624,7 +624,7 @@ def find_old(bid, build_no):
     b = board(bid)
     ext = ".uf2" if b["platform"] == "nrf52" else ".bin"
     p = find_out(bid, "repeater", build_no, ext)
-    if not p:       # a meshcore-builder (b104-b107) fájljai: meshcore-fuota-<board>-b104 / -v1.18.0-hcf106
+    if not p:       # a meshcore-builder (b104-b107) fájljai: meshcore-fuota-<board>-b104 / -v1.19.0-hcf106
         n = build_int(build_no)
         pat = re.compile(r"meshcore-fuota-%s-(?:v[0-9.]+-hcf%d|b%d)%s" % (re.escape(bid), n, n, re.escape(ext)))
         old = [f for f in glob.glob(os.path.join(out_dir_of("repeater", build_no), "meshcore-fuota-*")) if pat.fullmatch(os.path.basename(f))]

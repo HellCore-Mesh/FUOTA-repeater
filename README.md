@@ -1,9 +1,9 @@
 **English** | [Magyar](README.hu.md)
 
-# HellCore FUOTA – MeshCore 1.18.0
+# HellCore FUOTA – MeshCore 1.19.0
 
 **MeshCore repeater** firmware that updates over LoRa, node to node, and the builder that makes it.
-Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.18.0.
+Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0.
 
 > **Not open source.** Use requires the author's written permission; commercial use is prohibited: [LICENSE](LICENSE).
 
@@ -19,14 +19,14 @@ Based on [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.18.0.
 - Signed updates are installed automatically by default; turn this off with `fuota auto off`.
 - External sensors (DHT11, DS18B20, I2C) and deep sleep, configured with commands.
 
-**Testing:** on the Heltec T114, both updates spreading over LoRa and directed remote updates were successful with the MeshCore 1.19 edition, which uses the same FUOTA code. This 1.18 edition has not been tested on hardware yet.
+**Tested on hardware:** on the Heltec T114, both updates spreading over LoRa and directed remote updates were successful.
 
 ## Devices
 
 | Device | ID | Maximum package size |
 |---|---|---|
 | Heltec T096 | `heltec_t096` | 52 KB |
-| Heltec T114 | `heltec_t114` | 52 KB |
+| Heltec T114 ✅ tested | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
 | Seeed SenseCAP T1000-E | `t1000e` | 48 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
@@ -47,7 +47,7 @@ The first install is always over USB. After that the device can be updated over 
 You need VS Code, or just a terminal. The builder installs everything else. Its messages and task names are in Hungarian.
 
 1. Once, in this folder: `python3 scripts/builder.py ci` (creates the VS Code tasks).
-   VS Code: *File → Open Folder…* → this folder (`1.18`). **HellCore: Telepítés (setup)** starts by itself; allow it if VS Code asks.
+   VS Code: *File → Open Folder…* → this folder (`1.19`). **HellCore: Telepítés (setup)** starts by itself; allow it if VS Code asks.
 2. For your own network, create your own key (see [Key](#key)).
 3. **Ctrl+Shift+B → FUOTA: Build (repeater)** → device → build number. Output: `out/repeater/b<number>/`
 4. Before compiling, the builder asks whether to create update packages too. It finds the old versions in `out/repeater`:
@@ -151,6 +151,7 @@ Commands marked 🔌 only work on the serial console. `<...>` is required, `[...
 |---|---|
 | `set name <name>` | Node name |
 | `set lat <deg>` / `set lon <deg>` | Coordinates |
+| `set advert.loc none\|share\|prefs` | Advertised position: none / GPS / the configured coordinates |
 | `set advert.interval <min>` | Local advert, 60–240 minutes (0 = off) |
 | `set flood.advert.interval <h>` | Mesh-wide advert, 3–168 hours |
 | `set repeat on\|off` | Repeating on / off |
@@ -159,6 +160,7 @@ Commands marked 🔌 only work on the serial console. `<...>` is required, `[...
 | `set flood.max.advert <0-64>` | Hop limit for adverts |
 | `set loop.detect off\|minimal\|moderate\|strict` | Loop detection strictness |
 | `set guest.password <pw>` | Guest password |
+| `set ro.password [pw]` | Read-only password (empty = off) |
 | `set allow.read.only on\|off` | Allow read-only login |
 | `set owner.info <text>` | Owner information |
 | `set prv.key <hex>` | Replace the private key (restart afterwards) |
@@ -208,10 +210,14 @@ Commands marked 🔌 only work on the serial console. `<...>` is required, `[...
 
 | Command | What it does |
 |---|---|
-| `gps` / `gps on` / `gps off` | State / on / off |
+| `gps` / `gps on` / `gps off` / `gps once` | State / on / off / single fix |
+| `gps fix` / `gps fix_stats` | Last position / statistics |
+| `gps period [min]` | Periodic mode |
+| `gps firstfix [s]` | Time limit for the first fix |
 | `gps sync` | Set the clock from GPS |
 | `gps setloc` | Save the GPS position as the node position |
 | `gps advert [none\|share\|prefs]` | Source of the advertised position |
+| `gps guard [on\|off\|accept]` / `gps fence [m]` / `gps ref` | Movement guard |
 | `gps diag` | Diagnostics |
 
 ### Sensors
