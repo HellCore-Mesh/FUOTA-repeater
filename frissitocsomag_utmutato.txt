@@ -1,0 +1,186 @@
+FUOTA-FRISSÍTŐCSOMAG KÉSZÍTÉSE VS CODE-BAN (HellCore FUOTA builder)
+===========================================================
+
+1. MI A FRISSÍTŐCSOMAG, ÉS MIKOR KELL?
+-------------------------------
+A frissítőcsomag egy aláírt .mcf fájl: a régi és az új repeater firmware közötti
+különbség, például "T114, b107 -> b114". Elég egyetlen node-ra feltölteni USB-n (ez lesz a "seed"),
+onnan a repeaterek LoRán adják tovább egymásnak, és maguktól telepítik.
+
+Frissítőcsomag KELL, ha:
+  - már kint lévő, FUOTA-s repeatereket akarsz új firmware-re frissíteni úgy, hogy ne kelljen
+    mindegyikhez odamenni.
+
+Frissítőcsomag NEM KELL / NEM MŰKÖDIK:
+  - első telepítésnél: ott UF2 kell (FUOTA: Flash (repeater));
+  - companion eszközre: abban nincs FUOTA;
+  - ha a csomag túl nagy (nRF52: kb. 48–52 KB): akkor is USB/UF2 kell, lásd 7. pont.
+
+Fontos szabályok:
+  - Minden board-típus külön frissítőcsomagot kap: T114-es csomagot csak T114 telepít.
+  - A kiadás neve a build szám 100 nélkül: b113 = HellCore 13. A buildernek a teljes számot (113) add meg.
+  - Az új build száma mindig nagyobb legyen a node-okon futónál (107 -> 114 -> 115 ...).
+    Kisebb vagy egyenlő számot a node nem fogad el.
+  - Egy build számot soha ne fordíts újra más tartalommal, és a régi buildeket ne töröld
+    (out/repeater/b<szám>/). A frissítőcsomaghoz pontosan az a régi fájl kell, ami a node-okon fut.
+  - A frissítőcsomagot ugyanazzal a kulccsal kell aláírni, amelyiknek a nyilvános fele a node-ok
+    firmware-ében van (repeater/keys/fuota_pubkey.h).
+
+
+2. EGYSZERI ELŐKÉSZÍTÉS
+-----------------------
+a) A projekt megnyitása VS Code-ban (előtte egyszer: python3 scripts/builder.py ci):
+   File -> Open Folder... -> a 1.18 mappa
+   (Vagy: File -> Open Workspace from File... -> HellCore-FUOTA.code-workspace)
+   Ha a VS Code rákérdez az automatikus taskokra: Allow.
+
+b) Telepítés: a "HellCore: Telepítés (setup)" task magától lefut. Ha nem indul el:
+   Terminal -> Run Task... -> HellCore: Telepítés (setup). Az első alkalom percekig tart, és internet kell hozzá.
+
+c) Aláíró kulcs:
+   - A privát kulcs helye: fuota_release.key  (ebben a mappában vagy eggyel feljebb; ezt ne add tovább)
+   - A nyilvános kulcs:    repeater/keys/fuota_pubkey.h
+   Ha a fuota_release.key már megvan (amivel a b104–b107 készült), NE készíts újat!
+   Csak akkor futtasd a Terminal -> Run Task... -> FUOTA: Kulcs létrehozása taskot,
+   ha még egyáltalán nincs kulcsod. Új kulcs után a régi kulccsal készült node-ok a frissítőcsomagot
+   elutasítják, és csak USB-n frissíthetők.
+   A fuota_release.key fájlról készíts mentést (pendrive, jelszókezelő). Ha elveszik,
+   a kint lévő node-ok csak USB-n frissíthetők.
+
+   Ellenőrzés: a node soros konzolján (HellCore: Soros konzol) a "fuota pubkey" parancs
+   kiírja a beépített kulcsot. Ennek egyeznie kell a repeater/keys/fuota_pubkey.h tartalmával.
+
+
+3. LÉPÉSEK (minden kiadásnál)
+-----------------------------
+Példa: két T114 fut b107-en, a mai módosításokat b114-ként küldöd ki.
+
+1. lépés – Mi fut most a node-okon?
+   USB-n: Terminal -> Run Task... -> HellCore: Soros konzol, majd:
+       fuota status        ->  pl. "FUOTA b107 T114-RPT, no campaign, auto=on"
+   Távolról: a MeshCore appban adminként belépve ugyanez a parancs.
+   Jegyezd fel a számot (itt: 107). Ez lesz a "régi" build.
+
+2. lépés – Az új firmware fordítása
+   Ctrl+Shift+B (vagy Terminal -> Run Build Task...) -> FUOTA: Build (repeater)
+     "FUOTA repeater: melyik eszköz?" -> Heltec T114
+     "Build szám"    -> 114
+   Eredmény: out/repeater/b114/hellcore-heltec_t114-repeater-v1.18.0-hcfb114.uf2
+   A végén a builder kiírja a méretet. nRF52-n legfeljebb 368 KB lehet.
+
+3. lépés – Frissítőcsomag készítése
+   A build a fordítás előtt megkérdezi, elkészítse-e ezt is (i = az előző verzióról, m = minden régiről).
+   Ha igent mondtál, ez a lépés kimarad. Külön így készíthető el:
+   Terminal -> Run Task... -> FUOTA: Frissítőcsomag készítése
+     "Board (FUOTA repeater)"                  -> heltec_t114
+     "A csomópontokon most futó build száma"   -> 107
+     "Build szám"                              -> 114
+   Eredmény: out/repeater/b114/hellcore-heltec_t114-repeater-b107-to-b114.mcf
+   Ehhez kell az out/repeater/b107/hellcore-heltec_t114-repeater-v1.18.0-hcfb107.uf2 és a b114 is.
+   Ha ezt írja: "patch is ... bytes, the nodes can store only ..." -> a csomag túl nagy, lásd 7. pont.
+
+4. lépés – Feltöltés a seed node-ra
+   A frissítőcsomagot a PC készíti, a node-ra USB-n kerül fel. Seed lehet:
+     - egy b107-et futtató node: ez maga is frissül, majd a próbaindítás után továbbadja;
+     - egy UF2-vel már b114-re telepített node: ez nem telepít semmit, csak tárolja és
+       ajánlja (kijelzőn: "FUOTA: seed b114"). Ehhez pontosan ugyanaz a b114 fájl kell rajta,
+       amiből a frissítőcsomag készült.
+   Csatlakoztasd USB-n a seed node-ot.
+   (Zárd be előtte a soros konzolt, ha nyitva van, mert foglalja a portot.)
+   Terminal -> Run Task... -> FUOTA: Frissítőcsomag feltöltése (seed)
+     "Board (FUOTA repeater)"                  -> heltec_t114
+     "A csomópontokon most futó build száma"   -> 107
+     "Build szám"                              -> 114
+     "Soros port"                              -> üresen hagyva automatikus (vagy pl. /dev/ttyACM0)
+   A task kiírja a feltöltés haladását, a végén a "fuota status" eredményét.
+
+5. lépés – Terjedés és telepítés (magától)
+   - A seed ajánlatot küld, a szomszéd b107-es T114-ek letöltik és ellenőrzik a csomagot.
+   - Az automatikus telepítés 30 perc után indul (plusz 0–15 perc véletlen szórás), és újraindítja a node-ot.
+   - A kijelzőn ez látszik: FUOTA: dl 2/4 -> ready b114 -> install 37% -> trial 1/3 -> seed b114
+   - Az újraindulás után "próbaindítás" következik. Ha 10 percen belül fog rádiócsomagot,
+     megerősíti magát, és csak utána adja tovább a frissítést.
+     Ha nem indul rendesen, vagy nem fog rádiócsomagot, magától visszaáll a b107-re.
+   - Azonnali telepítés, ha már letöltötte (soros konzolon): fuota apply
+     (A "fuota auto <perc>" a már letöltött frissítőcsomagra is hat; legfeljebb 10080 perc = 7 nap.)
+   - Időigény kint: egy 10–30 KB-os csomag hopponként kb. fél–1 óra, rossz vételnél több.
+
+6. lépés – Ellenőrzés
+   Minden node-on:  ver           -> v1.18.0 ...
+                    fuota status  -> "FUOTA b114 ..."
+   A b107-es UF2-t és a b114-öt is tartsd meg: a következő (b114 -> b115) frissítőcsomaghoz a b114 kell.
+
+
+4. TÖBB BOARD EGYSZERRE
+-----------------------
+- Fordítás: a "FUOTA: Build (repeater)" taskot eszközönként indítsd (egyszerre több is futhat), vagy terminálból:
+    sh scripts/run.sh build --target all:all --build 114
+- Frissítőcsomag és seed: board-onként külön kell (heltec_t096, heltec_t114, t1000e, rak3401,
+  heltec_v4), mindegyikből egy node-ra.
+- Egy node más board-típusú frissítőcsomagot is továbbad (relay, legfeljebb 2 ugrás), de nem telepíti.
+- Heltec V4 (ESP32): ugyanígy megy, a csomag akár 512 KB is lehet.
+
+
+5. HASZNOS PARANCSOK A NODE-ON (soros konzol vagy távoli admin)
+---------------------------------------------------------------
+fuota status          állapot: build, frissítőcsomag, letöltés, szerep
+fuota apply           letöltött frissítés telepítése most
+fuota auto on|off|<p> automatikus telepítés / késleltetése percben
+fuota offer now       ajánlat küldése most (seed-en, ha nem akarsz várni)
+fuota cancel          a tárolt frissítőcsomag törlése
+fuota confirm         próbaindítás kézi megerősítése
+fuota rollback        vissza az előző firmware-re
+fuota pubkey          a beépített nyilvános kulcs
+(A teljes lista: parancsok.txt)
+
+
+6. HIBÁK ÉS MEGOLDÁSUK
+----------------------
+"...b107.uf2 nem található – buildeld le előbb a b107-t"
+    Az out/repeater/b107/ mappából hiányzik a régi fájl. Másold oda azt a fájlt, ami
+    PONTOSAN a node-okon fut (pl. a meshcore-builder/out/repeater/b107/ mappából vagy a
+    GitHub release-ből). Újrafordítani nem jó, mert a tartalma eltér.
+
+"patch is NNNN bytes, the nodes can store only NNNN"
+    Túl nagy a változás (nRF52-n kb. 48–52 KB a határ). Lásd 7. pont.
+
+Kulcshiba (nincs fuota_release.key, vagy a node elutasítja az aláírást)
+    A frissítőcsomagot ugyanazzal a privát kulccsal kell aláírni, amelyikből a node firmware-ében lévő
+    fuota_pubkey.h készült. Más kulccsal a node elutasítja.
+
+"Nem egyértelmű a soros port"
+    Több USB-eszköz van csatlakoztatva: a "Soros port" kérdésnél add meg (pl. /dev/ttyACM0, COM5).
+    Linuxon a soros porthoz a dialout csoport kell (a flash task hozzáad; utána ki- és bejelentkezés).
+
+A node nem kezd letölteni
+    - Más board-típus vagy más régi build fut rajta (fuota status) -> a "from" szám nem egyezik.
+    - Már nagyobb vagy ugyanakkora build fut rajta.
+    - Lowpower alvásban van: csak az 5 perces ébrenléti ablakban kommunikál.
+    - Nincs rádiókapcsolat a seeddel (hatótáv, más frekvencia vagy SF).
+
+Rossz lett az új firmware
+    Magától visszaáll: 3 sikertelen indítás után, vagy ha rádiócsomagot sem fog (pl. rossz
+    frekvencia), kb. 4,5 óra múlva. Kézzel: fuota rollback.
+
+
+7. HA TÚL NAGY A CSOMAG (ilyenkor USB kell)
+-------------------------------------------
+Erre akkor számíthatsz, ha sok kód változott, mint a b104 -> b105 lépésnél (szenzorok, lowpower).
+Ekkor ezt az egy lépést USB-n kell megcsinálni:
+  Terminal -> Run Task... -> FUOTA: Flash (repeater)
+     "FUOTA repeater: melyik eszköz?" -> Heltec T114
+     "Build szám"       -> 114
+     Amikor kéri: nyomd meg kétszer gyorsan a RESET gombot (megjelenik az UF2-meghajtó).
+A beállítások (név, jelszó, rádió, kulcsok) megmaradnak. A következő, kisebb változásokat
+(b114 -> b115 ...) már újra frissítőcsomaggal lehet küldeni.
+
+
+8. ÖSSZEFOGLALÓ – RÖVIDEN
+-------------------------
+  fuota status a node-on (régi szám)
+  -> Ctrl+Shift+B  FUOTA: Build           (board, ÚJ szám)
+  -> Run Task      FUOTA: Frissítőcsomag készítése (board, RÉGI szám, ÚJ szám)
+  -> Run Task      FUOTA: Frissítőcsomag feltöltése (seed)   (ugyanígy, USB-n egy node-ra)
+  -> várj, vagy a letöltés után: fuota apply
+  -> ellenőrzés:   fuota status minden node-on
+  -> a régi és az új build fájljait tartsd meg!

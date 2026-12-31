@@ -1,0 +1,55 @@
+HellCore FUOTA – minden jog fenntartva
+======================================
+Copyright (c) 2026 HellCore-Mesh <hellcore@zohomail.eu>
+Szerző: HellCore-Mesh – https://github.com/HellCore-Mesh
+Projekt: https://github.com/HellCore-Mesh/FUOTA-repeater
+
+Ez a projekt a HellCore-Mesh munkája. Engedélye nélkül nem használható fel, nem húzható belőle haszon, és nem értékesíthető.
+
+1. Mire vonatkozik
+   A repóban lévő forráskódra, szkriptekre és leírásokra, valamint a belőlük készült firmware-ek és frissítőcsomagok HellCore-részeire
+   (a továbbiakban: Szoftver). Nem vonatkozik a harmadik felek szoftvereire; lásd: THIRD-PARTY-LICENSES.txt.
+   Amit ezek licence (pl. MIT, LGPL) a saját részükre vagy az azt tartalmazó kész firmware-re kötelezően megenged, azt ez a
+   licenc nem korlátozza; eltérés esetén arra a részre az ő licencük az irányadó.
+
+2. Engedély nélkül tilos
+   A szerző előzetes, írásos engedélye nélkül a Szoftver nem használható, nem futtatható, nem telepíthető eszközre, nem másolható,
+   nem módosítható, nem terjeszthető, nem tehető közzé, és nem építhető be más szoftverbe vagy termékbe, sem egészben, sem részben.
+
+3. Üzleti cél
+   Üzleti célú felhasználás tilos. Ilyen különösen az eladás, a bérbeadás, az előre telepített eszközök árusítása, a fizetett
+   szolgáltatás, és minden olyan felhasználás, amelyből közvetlenül vagy közvetve bevétel származik. Magáncélra adott engedély
+   üzleti célra nem érvényes; ahhoz külön, kifejezetten erre szóló írásos engedély kell.
+
+4. Engedély kérése
+   E-mailben: hellcore@zohomail.eu. Írd meg, ki vagy, és mire használnád. Hallgatás nem jelent engedélyt. Az engedély csak a benne megnevezett
+   személynek és célra szól, nem ruházható át, és megszegése esetén megszűnik.
+
+5. Ami ettől függetlenül megengedett
+   Amit a törvény engedély nélkül is lehetővé tesz, és amit a GitHub felhasználási feltételei a nyilvános repók megtekintéséről
+   és a GitHubon belüli elágaztatásáról (fork) előírnak. Ez nem ad jogot a Szoftver használatára.
+
+6. Felelősség kizárása
+   A Szoftver „ahogy van” állapotú, garancia nélkül. A szerző a jogszabály által megengedett mértékben nem felel a használatából
+   eredő kárért, ideértve az eszközök meghibásodását, az adatvesztést és a rádiós előírások megsértését.
+
+Eltérés esetén a magyar szöveg az irányadó.
+
+
+HellCore FUOTA – All rights reserved (English summary)
+======================================================
+Copyright (c) 2026 HellCore-Mesh <hellcore@zohomail.eu>
+Author: HellCore-Mesh – https://github.com/HellCore-Mesh
+Project: https://github.com/HellCore-Mesh/FUOTA-repeater
+
+This project is the work of HellCore-Mesh. It may not be used, profited from or sold without permission.
+
+This is NOT open source software. Without the author's prior written permission you may not use, run, install, copy, modify,
+distribute, publish or incorporate this Software, in whole or in part. Commercial use of any kind, including sale, rental, pre-installed
+devices, paid services and any direct or indirect profit, is prohibited unless a separate written permission expressly allows it. To ask for permission, write to hellcore@zohomail.eu; silence is not permission.
+Rights granted by law or by the GitHub Terms of Service (viewing and forking public repositories on GitHub) are unaffected.
+Third-party software remains under its own licences, see THIRD-PARTY-LICENSES.txt. Rights those licences (e.g. MIT, LGPL) require for
+their own parts, or for firmware containing them, are not restricted by this licence and prevail for those parts.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. TO THE EXTENT PERMITTED BY LAW, THE AUTHOR IS NOT LIABLE FOR ANY
+CLAIM OR DAMAGE ARISING FROM ITS USE.
+The Hungarian text prevails.

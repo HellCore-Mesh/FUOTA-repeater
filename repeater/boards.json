@@ -1,0 +1,152 @@
+{
+  "_comment": "FUOTA-s repeaterek. fuota.device: a FUOTA build jelzője (#if defined(HAS_FUOTA_T096) ...), lásd overlay/fuota_src/FuotaBoards.h. nrf52: slot_a/slot_size a flash-elrendezés, egy kint lévő eszköznél nem változtatható. extra_unflags: nem használt szenzor-driverek elhagyása (helyspórolás). roles: szerep -> a gyári MeshCore env neve (variants/<variant>/platformio.ini). device: az eszköz jelzői a forrásban (#if defined(HAS_T096) ...).",
+  "roles": {
+    "repeater": "Repeater"
+  },
+  "boards": [
+    {
+      "id": "heltec_v4",
+      "name": "Heltec WiFi LoRa 32 V4 (OLED)",
+      "platform": "esp32",
+      "variant": "heltec_v4",
+      "device": [
+        "HAS_V4",
+        "HAS_V4_OLED"
+      ],
+      "roles": {
+        "repeater": "heltec_v4_repeater"
+      },
+      "fuota": {
+        "device": "HAS_FUOTA_V4",
+        "target": "HV4-RPT",
+        "max_pages": 128,
+        "max_patch": 524288,
+        "partitions": "default_8MB.csv",
+        "flash_size": "8MB",
+        "extra_flags": [],
+        "extra_unflags": [
+          "-D ENV_INCLUDE_BMP280=1",
+          "-D ENV_INCLUDE_BMP085=1",
+          "-D ENV_INCLUDE_AHTX0=1",
+          "-D ENV_INCLUDE_LPS22HB=1",
+          "-D ENV_INCLUDE_VL53L0X=1"
+        ]
+      }
+    },
+    {
+      "id": "heltec_t114",
+      "name": "Heltec T114",
+      "platform": "nrf52",
+      "variant": "heltec_t114",
+      "device": [
+        "HAS_T114"
+      ],
+      "roles": {
+        "repeater": "Heltec_t114_repeater"
+      },
+      "fuota": {
+        "device": "HAS_FUOTA_T114",
+        "target": "T114-RPT",
+        "ldscript": "boards/nrf52840_s140_v6.ld",
+        "slot_a": "0x26000",
+        "slot_size": "0x5C000",
+        "max_pages": 64,
+        "max_patch": 53248,
+        "optimize": "-Os",
+        "extra_flags": [],
+        "extra_unflags": [
+          "-D ENV_INCLUDE_BMP280=1",
+          "-D ENV_INCLUDE_BMP085=1",
+          "-D ENV_INCLUDE_AHTX0=1",
+          "-D ENV_INCLUDE_LPS22HB=1",
+          "-D ENV_INCLUDE_VL53L0X=1"
+        ]
+      }
+    },
+    {
+      "id": "heltec_t096",
+      "name": "Heltec T096",
+      "platform": "nrf52",
+      "variant": "heltec_t096",
+      "device": [
+        "HAS_T096"
+      ],
+      "roles": {
+        "repeater": "Heltec_t096_repeater"
+      },
+      "fuota": {
+        "device": "HAS_FUOTA_T096",
+        "target": "T096-RPT",
+        "ldscript": "boards/nrf52840_s140_v6.ld",
+        "slot_a": "0x26000",
+        "slot_size": "0x5C000",
+        "max_pages": 64,
+        "max_patch": 53248,
+        "optimize": "-Os",
+        "extra_flags": [],
+        "extra_unflags": [
+          "-D ENV_INCLUDE_BMP280=1",
+          "-D ENV_INCLUDE_BMP085=1",
+          "-D ENV_INCLUDE_AHTX0=1",
+          "-D ENV_INCLUDE_LPS22HB=1",
+          "-D ENV_INCLUDE_VL53L0X=1"
+        ]
+      }
+    },
+    {
+      "id": "t1000e",
+      "name": "Seeed SenseCAP T1000-E",
+      "platform": "nrf52",
+      "variant": "t1000-e",
+      "device": [
+        "HAS_T1000E"
+      ],
+      "roles": {
+        "repeater": "t1000e_repeater"
+      },
+      "fuota": {
+        "device": "HAS_FUOTA_T1000E",
+        "target": "T1000E-RPT",
+        "ldscript": "boards/nrf52840_s140_v7.ld",
+        "slot_a": "0x27000",
+        "slot_size": "0x5C000",
+        "max_pages": 64,
+        "max_patch": 49152,
+        "optimize": "-Os",
+        "extra_flags": [],
+        "extra_unflags": []
+      },
+      "hellcore_ui": false
+    },
+    {
+      "id": "rak3401",
+      "name": "RAK3401 + RAK13302 (1 W) + RAK19007",
+      "platform": "nrf52",
+      "variant": "rak3401",
+      "device": [
+        "HAS_RAK3401"
+      ],
+      "roles": {
+        "repeater": "RAK_3401_repeater"
+      },
+      "fuota": {
+        "device": "HAS_FUOTA_RAK3401",
+        "target": "RAK3401-RPT",
+        "ldscript": "boards/nrf52840_s140_v6.ld",
+        "slot_a": "0x26000",
+        "slot_size": "0x5C000",
+        "max_pages": 64,
+        "max_patch": 53248,
+        "optimize": "-Os",
+        "extra_flags": [],
+        "extra_unflags": [
+          "-D ENV_INCLUDE_BMP280=1",
+          "-D ENV_INCLUDE_BMP085=1",
+          "-D ENV_INCLUDE_AHTX0=1",
+          "-D ENV_INCLUDE_LPS22HB=1",
+          "-D ENV_INCLUDE_VL53L0X=1"
+        ]
+      }
+    }
+  ]
+}

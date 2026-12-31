@@ -1,0 +1,180 @@
+HELLCORE FUOTA REPEATER – CLI PARANCSOK
+=======================================
+HellCore FUOTA builder 1.2.10, MeshCore 1.18.0 (81dbae59).
+
+Jelölések:
+  <x>        kötelező érték            [x]   elhagyható
+  a|b        az egyik a felsoroltak közül
+  (SOROS)    csak USB-s soros konzolról működik, távolról (mesh-en át) nem
+  (T096/V4)  csak a felsorolt boardokon működik
+
+Hogyan adható ki egy parancs:
+  - USB-s soros konzol, 115200 baud: VS Code "HellCore: Soros konzol" task,
+    vagy: sh scripts/run.sh monitor
+  - Repeater: távolról, adminként bejelentkezve a MeshCore appban (Távoli CLI / Command line).
+  - A válasz "OK"-val, ">" jellel (lekérdezésnél) vagy "Err"/"Error" szóval kezdődik.
+
+
+######################################################################################
+  1. REPEATER (FUOTA firmware)
+     Heltec T096, T114, Heltec V4, T1000-E, RAK3401
+######################################################################################
+
+--- 1.1 Általános --------------------------------------------------------------------
+ver                               firmware verzió és build dátum
+board                             a board gyártója / neve
+power                             USB- és napelemes táp állapota
+reboot                            újraindítás
+clkreboot                         óra visszaállítása, majd újraindítás
+poweroff | shutdown               kikapcsolás (gombbal vagy USB-vel indul újra)
+advert                            hirdetés (flood) küldése most
+advert.zerohop                    hirdetés csak a közvetlen szomszédoknak
+clock                             a pontos idő (UTC)
+clock sync                        óra beállítása a küldő (app) idejére
+time <epoch>                      óra beállítása Unix-időre (másodperc)
+neighbors                         szomszédok listája
+neighbor.remove <pubkey-hex>      szomszéd törlése
+discover.neighbors                szomszédkereső kérés küldése
+tempradio <freq>,<bw>,<sf>,<cr>,<perc>
+                                  ideiglenes rádióparaméterek ennyi percre
+password <új jelszó>              admin jelszó cseréje
+clear stats                       statisztikák nullázása
+setperm <pubkey-hex> <jog>        kliens jogosultsága (0 = törlés)
+get acl                           (SOROS) a jogosultsági lista
+erase                             (SOROS) a fájlrendszer törlése: MINDEN beállítás elvész!
+start ota                         frissítés telefonról: nRF52-n Bluetooth-on (-ota.zip), V4-en WiFi-n (.bin)
+log start | log stop | log erase  csomagnapló be / ki / törlés
+log                               (SOROS) a csomagnapló kiírása
+stats-packets | stats-radio | stats-core
+                                  (SOROS) statisztikák
+powersaving                       a MeshCore saját energiatakarékos módjának állapota
+powersaving on | off              nRF52: azonnal alszik, amikor teheti; ESP32: 2 perc után ~30 s-os alvások
+
+--- 1.2 Beállítások (set / get) ------------------------------------------------------
+Minden "set X <érték>" párjának lekérdezése: "get X".
+set name <név>                    a node neve
+set lat <fok> | set lon <fok>     saját koordináták
+set advert.interval <perc>        helyi (zero-hop) hirdetés, 60–240 perc (0 = ki)
+set flood.advert.interval <óra>   flood hirdetés, 3–168 óra
+set repeat on|off                 továbbítás be / ki
+set flood.max <0-64>              flood csomagok legnagyobb ugrásszáma
+set flood.max.unscoped <0-64>     régió nélküli flood csomagok ugráshatára
+set flood.max.advert <0-64>       hirdetések ugráshatára
+set loop.detect off|minimal|moderate|strict
+                                  hurokfelismerés szigorúsága
+set guest.password <jelszó>       vendég jelszó
+set allow.read.only on|off        csak olvasó belépés engedése
+set owner.info <szöveg>           tulajdonos adatai
+set prv.key <hex>                 privát kulcs cseréje (újraindítás kell)
+get prv.key                       (SOROS) privát kulcs kiírása
+set freq <MHz>                    (SOROS) csak a frekvencia
+set adc.multiplier <szám>         akkufeszültség-mérés szorzója (kalibráció)
+set extra.sf <sf>[,<sf>...]       további SF-ek vétele (ha a rádió tudja)
+set bridge.enabled|delay|source|baud|channel|secret ...
+                                  csak bridge-es buildekben (ezekben a FUOTA buildekben nincs)
+Csak lekérdezhető:
+get public.key | get role | get bootloader.ver | get bridge.type
+get pwrmgt.support | get pwrmgt.source | get pwrmgt.bootreason | get pwrmgt.bootmv
+
+--- 1.3 Rádió ------------------------------------------------------------------------
+get radio                         frekvencia, sávszélesség, SF, CR
+set radio <freq>,<bw>,<sf>,<cr>   pl. set radio 869.525,250,11,5  (újraindítás kell)
+get freq
+get tx | set tx <dBm>             adóteljesítmény
+get af | set af <0-9>             adásidő-szorzó / airtime factor
+get dutycycle | set dutycycle <1-100>
+                                  adási idő felső korlátja (%)
+get int.thresh | set int.thresh <érték>
+                                  interferencia-küszöb
+get cad | set cad on|off          csatornafoglaltság-figyelés adás előtt
+get radio.rxgain | set radio.rxgain on|off
+                                  rádió vételi erősítés (boosted gain)
+get radio.fem.rxgain | set radio.fem.rxgain on|off
+                                  (T096/V4) a LoRa-erősítő (FEM) LNA-ja
+get rxdelay | set rxdelay <0-20>  vételi késleltetés alapja
+get txdelay | set txdelay <0-2>   flood továbbítás késleltetési tényezője
+get direct.txdelay | set direct.txdelay <0-2>
+get agc.reset.interval | set agc.reset.interval <mp>
+get path.hash.mode | set path.hash.mode 0|1|2
+get multi.acks | set multi.acks <szám>
+
+--- 1.4 Régiók -----------------------------------------------------------------------
+region                            a régiótábla
+region def <definíció>            régiók megadása egy sorban
+region load                       (SOROS) betöltés több sorban, üres sor zárja
+region save                       mentés
+region put <név> [szülő]          régió felvétele
+region remove <név>               régió törlése
+region allowf <név> | region denyf <név>
+                                  flood engedése / tiltása a régióban
+region get <név>
+region home [név]                 saját régió lekérdezése / beállítása
+region default [név|<null>]       alapértelmezett hatókör
+region list allowed|denied
+
+--- 1.5 GPS (ha van a boardon) -------------------------------------------------------
+gps                               állapot
+gps on | gps off                  be / ki
+gps sync                          óra beállítása GPS-ről
+gps setloc                        a GPS-helyzet mentése saját helyként
+gps advert [none|share|prefs]     hirdetett hely forrása
+gps diag                          hibakeresési adatok
+
+--- 1.6 Beépített I2C-érzékelők (MeshCore) -------------------------------------------
+BME280, BME680, SHTC3, SHT4x, INA219/226/260/3221, MLX90614. Induláskor felismeri őket,
+de a telemetriába csak a "set sensor.i2c on" parancs után kerülnek (lásd 1.8).
+sensor list                       érzékelő-beállítások listája
+sensor get <kulcs>
+sensor set <kulcs> <érték>
+
+--- 1.7 FUOTA (LoRán terjedő frissítés) ----------------------------------------------
+fuota | fuota status              állapot: build szám, frissítőcsomag, letöltött lapok, szerep, letöltés %
+fuota apply                       a letöltött frissítés telepítése most
+fuota auto on|off|<perc>          automatikus telepítés / késleltetése
+fuota offer now|off|<perc>        ajánlás most / soha / ennyi percenként (alap: 10)
+fuota duty <ezrelék>              FUOTA-forgalom adásidő-korlátja (airtime) (alap: 70 = 7 %)
+fuota cancel                      a tárolt frissítőcsomag törlése
+fuota confirm                     próbaindítás kézi megerősítése
+fuota rollback                    vissza az előző firmware-re (a frissítőcsomagot letiltja); távolról 10 mp múlva indul
+fuota hash <méret>                a futó firmware SHA-256-ja
+fuota pubkey                      a beépített nyilvános kulcs
+fuota load begin ... / fuota w ... / fuota load end
+                                  (SOROS) belső parancsok: a frissítőcsomagot feltöltő eszköz használja,
+                                  kézzel nem kell kiadni
+
+--- 1.8 HellCore: külső érzékelők ----------------------------------------------------
+ALAPÁLLAPOT: semmilyen érzékelőt nem mér. A telemetriában csak az akkufeszültség és a
+processzor hőmérséklete van, amíg CLI-ből be nem állítod az érzékelő lábát, illetve az
+I2C-érzékelőkhöz ki nem adod a "set sensor.i2c on" parancsot. A táp-láb önmagában nem
+indít mérést.
+Láb: nRF52-n P0.x = x, P1.x = 32+x; ESP32-n a GPIO száma. A rádió, a kijelző, az I2C,
+az akkumulátor-mérés, a gomb és a GPS lábát a firmware nem engedi kiosztani.
+set sensor.dht_pin <láb>|off      DHT11 (hőmérséklet + páratartalom)
+set sensor.ds18_pin <láb>|off     DS18B20 1-Wire busz (legfeljebb 4 hőmérő)
+set sensor.i2c on|off             a MeshCore I2C-érzékelői (BME280, SHT4x ...) a telemetriába (alap: off)
+set sensor.pwr_pin <láb>|off      érzékelők tápja, csak a mérés idejére kapcsol be
+set sensor.pwr_pin <láb> low      ugyanez, alacsony szinttel kapcsol be (P-FET)
+set sensor.interval <1-1440>      mérési időköz percben (alap: 30)
+set sensor.samples <1-10>         minták mérésenként, ezek átlaga lesz az érték (alap: 5)
+set sensor.warmup <0-10000>       várakozás a táp bekapcsolása után, ms (alap: 2000)
+get sensor                        a beállítások
+get sensor.data                   utolsó átlagolt mérés és kora
+sensor read                       azonnali mérés (kb. fél perc), utána: get sensor.data
+
+Nem bekötött / nem válaszoló érzékelő:
+  - a telemetriában csak az akkufeszültség és a processzor hőmérséklete marad
+    (plusz az esetleges I2C-érzékelők), a hiányzó érzékelőről nem küld adatot;
+  - a DHT11-et 3 válasz nélküli olvasás után abban a mérésben feladja (~6 s);
+  - 3 egymás utáni üres mérés után csak 6 óránként próbálkozik újra; egy sikeres
+    mérés vagy a láb újbóli beállítása visszaállítja a rendes időközt.
+Telemetria-csatornák: DHT11 = 10, DS18B20 = 11, 12, 13, 14.
+Az akkufeszültség és a processzor hőmérséklete az 1-es csatornán megy.
+
+--- 1.9 HellCore: vészhelyzeti alvás -------------------------------------------------
+lowpower 5|10|15|30|60|3h|5h|10h  60 s múlva elalszik ennyi időre, utána 5 percig ébren van,
+                                  majd újra alszik, és így tovább
+lowpower off                      kikapcsolás (az ébren töltött 5 percben kell kiadni)
+lowpower | get lowpower           állapot: mennyi idő van az alvásig
+Alvás közben a rádió, a LoRa-erősítő, a kijelző és az érzékelők ki vannak kapcsolva;
+a node nem továbbít, és nem fogad parancsot. Újraindulás után is folytatja.
+nRF52-n az USB-s soros konzolon bármelyik billentyű felébreszti.

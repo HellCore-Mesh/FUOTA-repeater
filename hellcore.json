@@ -1,0 +1,8 @@
+{
+  "_comment": "HellCore FUOTA builder – beállítások (helyi build + GitHub workflow). meshcore_ref: a MeshCore 1.18.0 commitja, amiből a build készül. A firmware verziója: <MeshCore verzió>-hcfb<build>; a kiadás neve HellCore <build - 100>, pl. b114 = HellCore 14.",
+  "version": "1.2.10",
+  "meshcore_repo": "meshcore-dev/MeshCore",
+  "meshcore_ref": "81dbae592ffad40b4212bc0b37e82b38da08f4bc",
+  "tested_ref": "81dbae592ffad40b4212bc0b37e82b38da08f4bc",
+  "meshcore_version": "1.18.0"
+}

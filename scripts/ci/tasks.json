@@ -1,0 +1,549 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "HellCore: Telepítés (setup)",
+      "detail": "Python, Git, PlatformIO, a MeshCore 1.18.0 és az ESP32 / nRF52 fordítók letöltése (mappa megnyitásakor magától fut)",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "setup"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "setup"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "FUOTA: Build (repeater)",
+      "detail": "LoRán frissíthető repeater + OTA .zip; megkérdezi, készüljön-e frissítőcsomag (.mcf) is",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "build",
+        "--mode",
+        "fuota",
+        "--target",
+        "${input:t_fuota_build}",
+        "--build",
+        "${input:build}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "build",
+          "--mode",
+          "fuota",
+          "--target",
+          "${input:t_fuota_build}",
+          "--build",
+          "${input:build}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      },
+      "group": "build",
+      "runOptions": {
+        "instanceLimit": 6
+      }
+    },
+    {
+      "label": "FUOTA: Flash (repeater)",
+      "detail": "Kész FUOTA-s repeater az eszközre (USB)",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "flash",
+        "--mode",
+        "fuota",
+        "--target",
+        "${input:t_fuota}",
+        "--build",
+        "${input:build}",
+        "--port=${input:port}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "flash",
+          "--mode",
+          "fuota",
+          "--target",
+          "${input:t_fuota}",
+          "--build",
+          "${input:build}",
+          "--port=${input:port}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "FUOTA: Kulcs létrehozása",
+      "detail": "Egyszer! Privát kulcs: fuota_release.key (a builder mappájában), nyilvános: repeater/keys/fuota_pubkey.h",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "keygen"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "keygen"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "FUOTA: Frissítőcsomag készítése",
+      "detail": "LoRa-frissítés (.mcf) két repeater build között",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "campaign",
+        "--board",
+        "${input:fboard}",
+        "--from",
+        "${input:from}",
+        "--to",
+        "${input:build}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "campaign",
+          "--board",
+          "${input:fboard}",
+          "--from",
+          "${input:from}",
+          "--to",
+          "${input:build}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "FUOTA: Frissítőcsomag feltöltése (seed)",
+      "detail": "A kész frissítőcsomag USB-n egyetlen node-ra, onnan LoRán terjed",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "upload",
+        "--board",
+        "${input:fboard}",
+        "--from",
+        "${input:from}",
+        "--to",
+        "${input:build}",
+        "--port=${input:port}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "upload",
+          "--board",
+          "${input:fboard}",
+          "--from",
+          "${input:from}",
+          "--to",
+          "${input:build}",
+          "--port=${input:port}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "GitHub: Release a kész buildből",
+      "detail": "A helyben készült firmware és frissítőcsomag feltöltése; előtte megmutatja, mi kerül fel, és rákérdez",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "release",
+        "--build",
+        "${input:build}",
+        "--prerelease",
+        "${input:prerelease}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "release",
+          "--build",
+          "${input:build}",
+          "--prerelease",
+          "${input:prerelease}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "GitHub: Aláíró kulcs feltöltése",
+      "detail": "fuota_release.key -> a repó FUOTA_SIGNING_KEY titka (gh kell hozzá)",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "secrets"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "secrets"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "HellCore: Soros konzol",
+      "detail": "115200 baud – itt adhatók a parancsok: fuota status, get sensor …",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "monitor",
+        "--port=${input:port}"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "monitor",
+          "--port=${input:port}"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "HellCore: Lista (boardok, szerepek)",
+      "detail": "",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "list"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "list"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "HellCore: Tesztek",
+      "detail": "Natív egységtesztek + FUOTA PC-s tesztek",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "test"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "test"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    },
+    {
+      "label": "HellCore: Takarítás",
+      "detail": "A fordítás átmeneti fájljait törli (.pio); az out mappa megmarad",
+      "type": "process",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/scripts/run.sh",
+        "clean"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\scripts\\run.ps1",
+          "clean"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": true
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "t_fuota_build",
+      "type": "pickString",
+      "description": "FUOTA repeater: melyik eszköz?",
+      "options": [
+        {
+          "label": "MIND – az összes FUOTA repeater egymás után",
+          "value": "all:all"
+        },
+        {
+          "label": "Heltec T096",
+          "value": "heltec_t096:repeater"
+        },
+        {
+          "label": "Heltec T114",
+          "value": "heltec_t114:repeater"
+        },
+        {
+          "label": "Seeed T1000-E",
+          "value": "t1000e:repeater"
+        },
+        {
+          "label": "RAK3401",
+          "value": "rak3401:repeater"
+        },
+        {
+          "label": "Heltec V4 (OLED)",
+          "value": "heltec_v4:repeater"
+        }
+      ],
+      "default": "heltec_t096:repeater"
+    },
+    {
+      "id": "t_fuota",
+      "type": "pickString",
+      "description": "FUOTA repeater: melyik eszköz?",
+      "options": [
+        {
+          "label": "Heltec T096",
+          "value": "heltec_t096:repeater"
+        },
+        {
+          "label": "Heltec T114",
+          "value": "heltec_t114:repeater"
+        },
+        {
+          "label": "Seeed T1000-E",
+          "value": "t1000e:repeater"
+        },
+        {
+          "label": "RAK3401",
+          "value": "rak3401:repeater"
+        },
+        {
+          "label": "Heltec V4 (OLED)",
+          "value": "heltec_v4:repeater"
+        }
+      ],
+      "default": "heltec_t096:repeater"
+    },
+    {
+      "id": "fboard",
+      "type": "pickString",
+      "description": "Board (FUOTA repeater)",
+      "options": [
+        "heltec_t096",
+        "heltec_t114",
+        "t1000e",
+        "rak3401",
+        "heltec_v4"
+      ],
+      "default": "heltec_t096"
+    },
+    {
+      "id": "build",
+      "type": "promptString",
+      "description": "Build szám: egész (124) vagy verzió (18.1.2) – mindig nagyobb az előzőnél (a FUOTA ezt hasonlítja)",
+      "default": "114"
+    },
+    {
+      "id": "from",
+      "type": "promptString",
+      "description": "A csomópontokon most futó build száma (régi)",
+      "default": "113"
+    },
+    {
+      "id": "port",
+      "type": "promptString",
+      "description": "Soros port (üres = automatikus), pl. COM5 vagy /dev/ttyACM0",
+      "default": ""
+    },
+    {
+      "id": "prerelease",
+      "type": "pickString",
+      "description": "Előzetes (pre-release) jelölés?",
+      "options": [
+        "nem",
+        "igen"
+      ],
+      "default": "nem"
+    }
+  ]
+}
