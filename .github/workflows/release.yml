@@ -1,0 +1,127 @@
+name: FUOTA release
+
+# Actions -> "FUOTA release" -> Run workflow: teszt, fordítás minden eszközre, majd GitHub release angol és magyar leírással.
+# A MeshCore verziót a repóban lévő hellcore.json adja.
+#
+# Titok (Settings -> Secrets and variables -> Actions -> New repository secret):
+#   FUOTA_SIGNING_KEY   a fuota_release.key tartalma. Csak akkor kell, ha .mcf frissítőcsomagot is itt készítesz (prev_build).
+# Az aláíró kulcsot csak a "publish" job kapja meg; a fordító job, amely külső könyvtárakat tölt le, nem.
+#
+# Egy build számot ne fordíts le helyben és itt is: a frissítőcsomag csak a pontosan egyező firmware-hez jó.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build szám, nagyobb az előzőnél (114 = HellCore 14)"
+        required: true
+      prev_build:
+        description: "Frissítőcsomag ehhez a korábbi, itt kiadott buildhez (üres = nem készül)"
+        required: false
+        default: ""
+      prerelease:
+        description: "Előzetes kiadás (pre-release)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuota-release
+  cancel-in-progress: false
+
+env:
+  BUILD: ${{ inputs.build_number }}
+  PREV: ${{ inputs.prev_build }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Bemenetek ellenőrzése
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/release.py check --build "$BUILD" --prev "$PREV"
+          tag=$(python3 scripts/release.py tag --build "$BUILD")
+          if gh release view "$tag" >/dev/null 2>&1; then echo "::error::a $tag release már létezik, adj új build számot"; exit 1; fi
+          if [ -n "$PREV" ]; then
+            old=$(python3 scripts/release.py tag --build "$PREV")
+            gh release view "$old" >/dev/null 2>&1 || { echo "::error::nincs $old release, ebből nem készíthető frissítőcsomag"; exit 1; }
+          fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('hellcore.json') }}
+      - name: Tesztek
+        run: python3 scripts/builder.py test
+      - name: Firmware minden eszközre
+        run: python3 scripts/builder.py build --target all:all --build "$BUILD" --mcf no
+      - uses: actions/upload-artifact@v6
+        with:
+          name: firmware
+          path: out/repeater/*/hellcore-*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v7
+        with:
+          name: firmware
+          path: artifact
+      - name: Fájlok összegyűjtése
+        run: |
+          mkdir -p dist
+          find artifact -type f -name 'hellcore-*' -exec cp {} dist/ \;
+          ls -la dist
+      - name: Frissítőcsomagok aláírása (.mcf)
+        if: ${{ inputs.prev_build != '' }}
+        env:
+          SIGNING_KEY: ${{ secrets.FUOTA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$SIGNING_KEY" ] || { echo "::error::nincs beállítva a FUOTA_SIGNING_KEY secret"; exit 1; }
+          pip install numpy cryptography
+          mkdir -p prev
+          gh release download "$(python3 scripts/release.py tag --build "$PREV")" -D prev -p '*.uf2' -p '*.bin'
+          key="$RUNNER_TEMP/release.key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$SIGNING_KEY" > "$key")
+          python3 scripts/release.py mcf --build "$BUILD" --prev "$PREV" --dist dist --old prev --key "$key"
+      - name: Release közzététele
+        env:
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          python3 scripts/release.py notes --build "$BUILD" --dist dist > notes.md
+          cp LICENSE THIRD-PARTY-LICENSES.txt dist/
+          (cd dist && sha256sum -- * > ../SHA256SUMS.txt) && mv SHA256SUMS.txt dist/
+          flag=""; [ "$PRERELEASE" = "true" ] && flag="--prerelease"
+          gh release create "$(python3 scripts/release.py tag --build "$BUILD")" dist/* --target "$GITHUB_SHA" \
+            --title "$(python3 scripts/release.py title --build "$BUILD")" --notes-file notes.md $flag
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
