@@ -1,5 +1,9 @@
 [English](README.md) | **Magyar**
 
+
+## Támogatás
+Ha tetszik a munkám, fizess egy kávét: **[wise.com/pay/me/istvane132](https://wise.com/pay/me/istvane132)**
+
 # HellCore FUOTA – MeshCore 1.19.0
 
 LoRán, node-ról node-ra frissíthető **MeshCore repeater** firmware és a hozzá tartozó builder.
