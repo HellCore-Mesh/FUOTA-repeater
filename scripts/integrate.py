@@ -5,7 +5,7 @@ HellCore FUOTA builder – beépítés egy tiszta meshcore-dev/MeshCore checkout
   * minden boardra egy 'hc_<board>_fuota' PlatformIO env;
   * a verzió: <MeshCore verzió>-hcfb<build>, pl. v1.19.0-hcfb111.
 
-  python3 scripts/integrate.py --meshcore .build/meshcore --build 124 [--only heltec_v4,t1000e]
+  python3 scripts/integrate.py --meshcore .build/meshcore --build 124 [--only heltec_v4,rak3401]
 A végén minden env-hez kiír egy sort:  ENV <board> <szerep> <env> <platform> <verzió>
 """
 import argparse

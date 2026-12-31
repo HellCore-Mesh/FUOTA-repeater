@@ -4,7 +4,6 @@
 //
 //   Heltec T096 ......... HAS_FUOTA_T096
 //   Heltec T114 ......... HAS_FUOTA_T114
-//   Seeed T1000-E ....... HAS_FUOTA_T1000E
 //   RAK3401 ............. HAS_FUOTA_RAK3401
 //   Heltec V4 (OLED) .... HAS_FUOTA_V4
 //
@@ -28,11 +27,6 @@
   #define FUOTA_TARGET     "T114-RPT"
   #define FUOTA_MAX_PAGES  64
   #define FUOTA_SLOT_A     0x26000
-  #define FUOTA_SLOT_SIZE  0x5C000
-#elif defined(HAS_FUOTA_T1000E)
-  #define FUOTA_TARGET     "T1000E-RPT"
-  #define FUOTA_MAX_PAGES  64
-  #define FUOTA_SLOT_A     0x27000
   #define FUOTA_SLOT_SIZE  0x5C000
 #elif defined(HAS_FUOTA_RAK3401)
   #define FUOTA_TARGET     "RAK3401-RPT"

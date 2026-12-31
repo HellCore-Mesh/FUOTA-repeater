@@ -1,4 +1,4 @@
-#if defined(HAS_FUOTA_T096) || defined(HAS_FUOTA_T114) || defined(HAS_FUOTA_T1000E) || defined(HAS_FUOTA_RAK3401)
+#if defined(HAS_FUOTA_T096) || defined(HAS_FUOTA_T114) || defined(HAS_FUOTA_RAK3401)
 
 #include <Arduino.h>
 #include <InternalFileSystem.h>

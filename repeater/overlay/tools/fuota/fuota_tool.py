@@ -15,7 +15,7 @@ Requirements: python3, numpy, cryptography  (pip install numpy cryptography pyse
 import argparse, hashlib, json, os, struct, sys, time
 
 PAGE = 4096
-APP_BASE = 0x26000          # S140 6.1.1; S140 7.3.0 boards (T1000-E) start at 0x27000
+APP_BASE = 0x26000          # S140 6.1.1; S140 7.3.0 boards start at 0x27000
 LZ_W, LZ_L, LZ_MIN = 11, 6, 3
 LZ_WINDOW = 1 << LZ_W
 LZ_MAXLEN = LZ_MIN + (1 << LZ_L) - 1

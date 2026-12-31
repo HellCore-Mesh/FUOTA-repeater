@@ -462,10 +462,6 @@
           "value": "heltec_t114:repeater"
         },
         {
-          "label": "Seeed T1000-E",
-          "value": "t1000e:repeater"
-        },
-        {
           "label": "RAK3401",
           "value": "rak3401:repeater"
         },
@@ -490,10 +486,6 @@
           "value": "heltec_t114:repeater"
         },
         {
-          "label": "Seeed T1000-E",
-          "value": "t1000e:repeater"
-        },
-        {
           "label": "RAK3401",
           "value": "rak3401:repeater"
         },
@@ -511,7 +503,6 @@
       "options": [
         "heltec_t096",
         "heltec_t114",
-        "t1000e",
         "rak3401",
         "heltec_v4"
       ],

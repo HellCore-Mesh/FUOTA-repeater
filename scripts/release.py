@@ -84,9 +84,9 @@ def notes(folder, build, _number=None, dist=None):
     cross = bool(full_tag(prev)) and full_tag(prev)[0] != mv
     if tested:
         t_en = ("- ✅ **Heltec T114: tested successfully on real hardware**, both with updates spreading from node to node over LoRa and with "
-                "a **directed remote update** aimed at a chosen repeater.\n- ⚠️ T096, T1000-E, RAK3401 and V4: not yet tested on hardware.")
+                "a **directed remote update** aimed at a chosen repeater.\n- ⚠️ T096, RAK3401 and V4: not yet tested on hardware.")
         t_hu = ("- ✅ **Heltec T114: valódi eszközön sikeresen tesztelve**, a LoRán node-ról node-ra terjedő frissítéssel és a kiválasztott "
-                "repeaterre küldött **távoli, irányított frissítéssel** is.\n- ⚠️ T096, T1000-E, RAK3401 és V4: eszközön még nincs tesztelve.")
+                "repeaterre küldött **távoli, irányított frissítéssel** is.\n- ⚠️ T096, RAK3401 és V4: eszközön még nincs tesztelve.")
     else:
         t_en = ("- ✅ **Heltec T114:** updating over LoRa and **directed remote update** were tested successfully on real hardware with the "
                 "MeshCore 1.19.0 edition, which uses the same FUOTA code.\n- ⚠️ This MeshCore %s edition itself has not been tested on hardware yet, "
@@ -109,7 +109,7 @@ def notes(folder, build, _number=None, dist=None):
           "## Files", ""] + files_table(folder, dist, 0) + ["",
           "`SHA256SUMS.txt` holds the checksums.", "",
           "## Installing", "",
-          "1. **T096, T114, T1000-E, RAK3401:** press RESET twice quickly, then copy the `.uf2` file to the drive that appears.",
+          "1. **T096, T114, RAK3401:** press RESET twice quickly, then copy the `.uf2` file to the drive that appears.",
           "2. **V4:** write the `-merged.bin` file to address `0x0` (for example with esptool).",
           "3. **Change the admin password** right after installing: `password <new>`. The MeshCore default is `password` on every device.", "",
           "The first install is always over USB. Later: LoRa (`.mcf`), Bluetooth (`start ota` + `-ota.zip`) or, on the V4, WiFi (`start ota` + `.bin`).", "",
@@ -138,7 +138,7 @@ def notes(folder, build, _number=None, dist=None):
           "## Fájlok", ""] + files_table(folder, dist, 1) + ["",
           "Az ellenőrző összegek a `SHA256SUMS.txt` fájlban vannak.", "",
           "## Telepítés", "",
-          "1. **T096, T114, T1000-E, RAK3401:** nyomd meg kétszer gyorsan a RESET gombot, majd másold az `.uf2` fájlt a megjelenő meghajtóra.",
+          "1. **T096, T114, RAK3401:** nyomd meg kétszer gyorsan a RESET gombot, majd másold az `.uf2` fájlt a megjelenő meghajtóra.",
           "2. **V4:** írd a `-merged.bin` fájlt a `0x0` címre (például esptool-lal).",
           "3. Telepítés után rögtön **cseréld le az admin jelszót**: `password <új>`. A MeshCore alapjelszava minden eszközön `password`.", "",
           "Az első telepítés mindig USB-n megy. Később: LoRán (`.mcf`), Bluetoothon (`start ota` + `-ota.zip`), V4-en WiFin (`start ota` + `.bin`).", "",

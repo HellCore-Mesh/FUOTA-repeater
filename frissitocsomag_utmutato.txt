@@ -115,7 +115,7 @@ Példa: két T114 fut b107-en, a mai módosításokat b114-ként küldöd ki.
 -----------------------
 - Fordítás: a "FUOTA: Build (repeater)" taskot eszközönként indítsd (egyszerre több is futhat), vagy terminálból:
     sh scripts/run.sh build --target all:all --build 114
-- Frissítőcsomag és seed: board-onként külön kell (heltec_t096, heltec_t114, t1000e, rak3401,
+- Frissítőcsomag és seed: board-onként külön kell (heltec_t096, heltec_t114, rak3401,
   heltec_v4), mindegyikből egy node-ra.
 - Egy node más board-típusú frissítőcsomagot is továbbad (relay, legfeljebb 2 ugrás), de nem telepíti.
 - Heltec V4 (ESP32): ugyanígy megy, a csomag akár 512 KB is lehet.
