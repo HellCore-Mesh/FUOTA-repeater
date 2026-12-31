@@ -1,0 +1,38 @@
+name: FUOTA tests
+
+# Minden kódfeltöltésnél: tesztek és próbafordítás minden eszközre, titkok nélkül.
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "**.txt", "LICENSE"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Nem került-e fel titok
+        run: |
+          bad=$(git ls-files | grep -Ei '(\.key|\.gpg|\.pem|titkok\.ini|\.env)$' || true)
+          [ -z "$bad" ] || { echo "::error::titkos fájl a repóban: $bad"; exit 1; }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('hellcore.json') }}
+      - name: Tesztek
+        run: python3 scripts/builder.py test
+      - name: Próbafordítás minden eszközre
+        run: python3 scripts/builder.py build --target all:all --build 1 --mcf no
