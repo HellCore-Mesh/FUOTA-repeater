@@ -28,7 +28,7 @@ This repository holds the source of the edition based on [MeshCore](https://gith
 
 | Device | ID | Maximum package size |
 |---|---|---|
-| Heltec T096 | `heltec_t096` | 52 KB |
+| Heltec T096 ✅ tested | `heltec_t096` | 52 KB |
 | Heltec T114 ✅ tested | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
