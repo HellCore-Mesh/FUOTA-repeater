@@ -28,7 +28,7 @@ A repóban a [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0-ra ép�
 
 | Eszköz | Azonosító | Frissítőcsomag legfeljebb |
 |---|---|---|
-| Heltec T096 | `heltec_t096` | 52 KB |
+| Heltec T096 ✅ tesztelve | `heltec_t096` | 52 KB |
 | Heltec T114 ✅ tesztelve | `heltec_t114` | 52 KB |
 | RAK3401 + RAK13302 (1 W) + RAK19007 | `rak3401` | 52 KB |
 | Heltec V4 (OLED) | `heltec_v4` | 512 KB |
