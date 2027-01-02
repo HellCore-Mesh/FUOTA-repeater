@@ -30,7 +30,7 @@ This repository holds the source of the edition based on [MeshCore](https://gith
 - **Updates over LoRa:** only the difference between the old and the new firmware is sent, in a signed package (`.mcf`). You upload it over USB to one repeater; the others pass it on.
 - **Signature check:** only updates signed with the matching key are accepted.
 - **Automatic rollback:** if the new firmware does not work, the repeater returns to the old one by itself.
-- **Directed update:** a chosen repeater can be updated remotely over several hops. The PC program for it is not in this repository.
+- **Directed update:** a chosen repeater can be updated remotely over several hops, with the Linux program **[HellCore FUOTA](https://github.com/HellCore-Mesh/HellCore-FUOTA-App)** ([download](https://github.com/HellCore-Mesh/HellCore-FUOTA-App/releases)).
 - **Sensors and deep sleep:** DHT11, DS18B20 and I2C sensors and a `lowpower` mode, configured with commands.
 
 **Tested on hardware:** on the Heltec T114, both updates spreading over LoRa and directed remote updates were successful. The Heltec T096 was tested successfully too.
