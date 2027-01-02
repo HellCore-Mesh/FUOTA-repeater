@@ -30,7 +30,7 @@ A repóban a [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0-ra ép�
 - **Frissítés LoRán:** csak a régi és az új firmware különbsége megy át, aláírt csomagban (`.mcf`). USB-n egyetlen repeaterre kell feltölteni, a többi egymásnak adja tovább.
 - **Aláírás-ellenőrzés:** csak a megfelelő kulccsal aláírt frissítést fogadja el.
 - **Automatikus visszaállás:** ha az új firmware nem működik, a repeater magától visszatér a régire.
-- **Irányított frissítés:** egy kiválasztott repeater távolról, több ugráson át is frissíthető. A hozzá való PC-s program nincs ebben a repóban.
+- **Irányított frissítés:** egy kiválasztott repeater távolról, több ugráson át is frissíthető, a **[HellCore FUOTA](https://github.com/HellCore-Mesh/HellCore-FUOTA-App)** linuxos programmal ([letöltés](https://github.com/HellCore-Mesh/HellCore-FUOTA-App/releases)).
 - **Érzékelők és mély alvás:** DHT11, DS18B20 és I2C érzékelők, `lowpower` mód, parancsból beállítva.
 
 **Eszközön tesztelve:** Heltec T114-en sikeres a LoRán terjedő és a távoli, irányított frissítés is. A Heltec T096 szintén sikeresen tesztelve.
