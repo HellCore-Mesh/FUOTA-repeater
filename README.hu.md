@@ -10,6 +10,17 @@ A repóban a [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0-ra ép�
 
 > **Nem nyílt forráskódú.** Használat csak a szerző írásos engedélyével, üzleti célra tilos: [LICENSE](LICENSE).
 
+<!-- kiadas -->
+## Legújabb kiadás
+
+**[HellCore 17 – MeshCore 1.19.0 (b117)](https://github.com/HellCore-Mesh/FUOTA-repeater/releases/tag/v1.19.0-hcfb117)**
+
+- **Javítva: `lowpower` alvás után süket maradhatott a repeater.** Az SX1262 rádió alvás közben elvesztette a frekvenciát és a modem beállításait, ezért újraindításig semmit nem hallott. A beállítások most megmaradnak, ébredéskor a firmware ellenőrzi őket, és ha mégis elvesztek, az eszköz magától újraindul.
+- Az elalvás már nem szakítja félbe az éppen adott csomagot.
+- Frissítés terjedése közben biztosabb a bejelentkezés: a belépés és a parancsok válasza a frissítés adatai előtt megy ki.
+- ⚠️ Az alvás javítása szimulációban ellenőrzött, valódi eszközön még nem. A 116-os és régebbi buildeken maradjon kikapcsolva a `lowpower`.
+<!-- /kiadas -->
+
 ## Mit tud
 
 ```
@@ -22,7 +33,7 @@ A repóban a [MeshCore](https://github.com/meshcore-dev/MeshCore) 1.19.0-ra ép�
 - **Irányított frissítés:** egy kiválasztott repeater távolról, több ugráson át is frissíthető. A hozzá való PC-s program nincs ebben a repóban.
 - **Érzékelők és mély alvás:** DHT11, DS18B20 és I2C érzékelők, `lowpower` mód, parancsból beállítva.
 
-**Eszközön tesztelve:** Heltec T114-en sikeres a LoRán terjedő és a távoli, irányított frissítés is.
+**Eszközön tesztelve:** Heltec T114-en sikeres a LoRán terjedő és a távoli, irányított frissítés is. A Heltec T096 szintén sikeresen tesztelve.
 
 ## Eszközök
 

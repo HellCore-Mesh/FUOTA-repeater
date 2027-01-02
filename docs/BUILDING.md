@@ -31,7 +31,7 @@ OTA `.zip` for an older build: `python3 scripts/ota_zip.py out/repeater/b<number
 | FUOTA: Kulcs létrehozása | create a key | `sh scripts/run.sh keygen` |
 | FUOTA: Frissítőcsomag készítése | create an update package | `sh scripts/run.sh campaign --board heltec_t114 --from 111 --to 112` |
 | FUOTA: Frissítőcsomag feltöltése (seed) | upload an update package | `sh scripts/run.sh upload --board heltec_t114 --from 111 --to 112` |
-| GitHub: Release a kész buildből | publish a local build | `sh scripts/run.sh release --build 112` |
+| GitHub: Újdonságok és új kiadás feltöltése | upload changes and publish the new build | `sh scripts/run.sh release` |
 | GitHub: Aláíró kulcs feltöltése | store the signing key as a GitHub secret | `sh scripts/run.sh secrets` |
 | HellCore: Soros konzol | serial console | `sh scripts/run.sh monitor` |
 | HellCore: Lista / Tesztek / Takarítás | list / tests / clean | `sh scripts/run.sh list` / `test` / `clean` |
@@ -45,7 +45,7 @@ On Windows: `powershell -ExecutionPolicy Bypass -File scripts\run.ps1 build ...`
 A repeater only accepts update packages signed with the counterpart of its built-in public key (`repeater/keys/fuota_pubkey.h`). The key in
 this repository is HellCore's own. To use yours, delete that file, run **FUOTA: Kulcs létrehozása**, and only then build.
 
-`fuota_release.key` is the private key. It lives in this folder or one level above it; `.gitignore` excludes it. Do not share it, and keep a backup: without it, deployed devices can only be updated over USB.
+`fuota_release.key` is the private key. The builder reads it from `~/.hellcore/`, outside this folder, so it cannot be uploaded by accident. Do not share it, and keep a backup: without it, deployed devices can only be updated over USB.
 
 ## Creating and spreading an update package
 
@@ -77,7 +77,7 @@ Detailed guide with troubleshooting (Hungarian): [frissitocsomag_utmutato.txt](.
   Hungarian notes. Use a build number higher than the previous one. If one device fails to build, nothing is published.
 - **Update packages (`.mcf`):** put the number of an earlier build released here (`113`) in `prev_build`, or its full tag (`v1.18.0-hcfb113`) if it has another MeshCore version. This needs the content of
   `fuota_release.key` in the `FUOTA_SIGNING_KEY` secret (*Settings → Secrets and variables → Actions*). Never commit the key file itself.
-- **Publishing a local build:** the **GitHub: Release a kész buildből** task (needs the [GitHub CLI](https://cli.github.com)).
+- **Publishing a local build:** the **GitHub: Újdonságok és új kiadás feltöltése** task. It uploads only the changed files and takes the release notes from `CHANGELOG.md` (needs the [GitHub CLI](https://cli.github.com)).
 
 The repository holds the source of one MeshCore edition at a time; the source of other releases is on the [Releases](https://github.com/HellCore-Mesh/FUOTA-repeater/releases) page, under their tag.
 Do not build the same number both locally and on GitHub: an update package only fits exactly matching firmware.

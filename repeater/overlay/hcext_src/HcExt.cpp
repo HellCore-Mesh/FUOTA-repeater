@@ -424,7 +424,7 @@ void HcExt::enterSleep() {
 #ifdef DISPLAY_CLASS
   display.turnOff();
 #endif
-  radio_driver.powerOff();                    // SX126x alvás (beállítások megmaradnak)
+  radio_driver.lpSleep();                     // SX126x alvás, a beállítások megmaradnak (HcRadioSleep.h)
 #ifdef HC_LP_FEM
   board.loRaFEMControl.setSleepModeEnable();  // LoRa erősítő / LNA ki
 #endif
@@ -453,7 +453,11 @@ void HcExt::enterSleep() {
 #ifdef HC_LP_FEM
   board.loRaFEMControl.setRxModeEnable();
 #endif
-  radio_driver.resetAGC();                    // rádió ébresztése, a következő körben újra vételre áll
+  if (!radio_driver.lpWake()) {               // rádió ébresztése, a következő körben újra vételre áll
+    Serial.println("HCX: radio lost its settings during sleep, rebooting");
+    Serial.flush();
+    board.reboot();                           // újraindulás után is 5 percig ébren van, tehát elérhető
+  }
   scheduleSleep(HC_LP_AWAKE_MS);
   if (_st == ST_IDLE && hc_due(millis(), _next_at)) _next_at = millis() + 5000;   // ébredés után mérjen
   Serial.printf("HCX: awake for %u min%s\n", (unsigned)(HC_LP_AWAKE_MS / 60000UL),

@@ -12,6 +12,9 @@
   #error "define FUOTA_BUILD (increase it for every release, e.g. -D FUOTA_BUILD=100)"
 #endif
 
+// 0 = elsőként megy ki; a bejelentkezés válasza elárasztással 2-es, közvetlen úton 0-s, a hirdetés 3-as
+#define FUOTA_TX_PRIORITY 3
+
 const uint8_t* fuota_pubkey();   // FuotaPubkey.cpp (from fuota_pubkey.h)
 
 class FuotaMeshPlatform : public FuotaPlatform {
@@ -32,7 +35,10 @@ public:
   bool sendRaw(const uint8_t* data, int len, uint32_t delay_ms) override {
     mesh::Packet* pkt = _mesh->createRawData(data, len);
     if (!pkt) return false;
-    _mesh->sendZeroHop(pkt, delay_ms);
+    // mint a sendZeroHop(), de nem a legfontosabb (0) sorban: a bejelentkezések és parancsok válasza menjen előbb
+    pkt->header = (pkt->header & ~PH_ROUTE_MASK) | ROUTE_TYPE_DIRECT;
+    pkt->path_len = 0;
+    _mesh->sendPacket(pkt, FUOTA_TX_PRIORITY, delay_ms);
     return true;
   }
   bool sendRawPath(const uint8_t* data, int len, const uint8_t* path, uint8_t path_len, uint32_t delay_ms) override {

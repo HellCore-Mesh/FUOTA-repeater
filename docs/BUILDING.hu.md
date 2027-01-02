@@ -31,7 +31,7 @@ Régebbi buildhez OTA `.zip`: `python3 scripts/ota_zip.py out/repeater/b<szám>/
 | FUOTA: Kulcs létrehozása | `sh scripts/run.sh keygen` |
 | FUOTA: Frissítőcsomag készítése | `sh scripts/run.sh campaign --board heltec_t114 --from 111 --to 112` |
 | FUOTA: Frissítőcsomag feltöltése (seed) | `sh scripts/run.sh upload --board heltec_t114 --from 111 --to 112` |
-| GitHub: Release a kész buildből | `sh scripts/run.sh release --build 112` |
+| GitHub: Újdonságok és új kiadás feltöltése | `sh scripts/run.sh release` |
 | GitHub: Aláíró kulcs feltöltése | `sh scripts/run.sh secrets` |
 | HellCore: Soros konzol | `sh scripts/run.sh monitor` |
 | HellCore: Lista / Tesztek / Takarítás | `sh scripts/run.sh list` / `test` / `clean` |
@@ -45,7 +45,7 @@ Windowson: `powershell -ExecutionPolicy Bypass -File scripts\run.ps1 build ...`
 A repeater csak a beépített nyilvános kulcs (`repeater/keys/fuota_pubkey.h`) párjával aláírt frissítőcsomagot fogadja el. A repóban lévő
 kulcs a HellCore sajátja. Saját kulcshoz töröld ezt a fájlt, futtasd a **FUOTA: Kulcs létrehozása** taskot, és csak utána fordíts.
 
-A `fuota_release.key` a privát kulcs. Helye ez a mappa vagy az eggyel feljebbi; a `.gitignore` kizárja. Ne add tovább, és készíts róla mentést: nélküle a kint lévő eszközök csak USB-n frissíthetők.
+A `fuota_release.key` a privát kulcs. A builder a `~/.hellcore/` mappából olvassa, tehát nem ebben a mappában van, és véletlenül sem tölthető fel. Ne add tovább, és készíts róla mentést: nélküle a kint lévő eszközök csak USB-n frissíthetők.
 
 ## Frissítőcsomag készítése és terjesztése
 
@@ -77,7 +77,7 @@ Részletesen, hibakereséssel: [frissitocsomag_utmutato.txt](../frissitocsomag_u
   leírással. A build szám legyen nagyobb az előzőnél. Ha egy eszköz nem fordul le, semmi sem jelenik meg.
 - **Frissítőcsomag (`.mcf`):** a `prev_build` mezőbe írd egy korábbi, itt kiadott build számát (`113`), másik MeshCore verziónál a teljes címkéjét (`v1.18.0-hcfb113`). Ehhez a `fuota_release.key` tartalma
   kerüljön a `FUOTA_SIGNING_KEY` secretbe (*Settings → Secrets and variables → Actions*). Magát a kulcsfájlt soha ne töltsd fel.
-- **Helyben fordított firmware kiadása:** a **GitHub: Release a kész buildből** task ([GitHub CLI](https://cli.github.com) kell hozzá).
+- **Helyben fordított firmware kiadása:** a **GitHub: Újdonságok és új kiadás feltöltése** task. Csak a megváltozott fájlokat tölti fel, a leírást a `CHANGELOG.md`-ből veszi ([GitHub CLI](https://cli.github.com) kell hozzá).
 
 A repó mindig egy MeshCore verzió forrását tartalmazza; a többi kiadás forrása a [Releases](https://github.com/HellCore-Mesh/FUOTA-repeater/releases) oldalon, a címkéje alatt található.
 Ugyanazt a build számot ne fordítsd le helyben és a GitHubon is: a frissítőcsomag csak a pontosan egyező firmware-hez jó.

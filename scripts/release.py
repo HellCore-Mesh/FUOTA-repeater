@@ -58,6 +58,17 @@ def title(folder, build):
 
 
 # ------------------------------------------------------------------ leírás
+def news(folder, build, hu):
+    """Az adott build újdonságai a CHANGELOG.md-ből (sorok listája; üres, ha nincs hozzá szakasz)."""
+    p = os.path.join(folder, "CHANGELOG.md")
+    if not os.path.isfile(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        m = re.search(r"^## %d[ \t]*\n(.*?)(?=^## |\Z)" % number(build), f.read(), re.S | re.M)
+    m = m and re.search(r"^### %s[ \t]*\n(.*?)(?=^### |\Z)" % ("Magyar" if hu else "English"), m.group(1), re.S | re.M)
+    return m.group(1).strip().splitlines() if m else []
+
+
 def files_table(folder, dist, hu):
     ids = {b["id"]: b["name"] for b in boards(folder)}
     kind = {".uf2": ("USB install", "Telepítés USB-n"), "-ota.zip": ("Bluetooth update", "Frissítés Bluetoothon"),
@@ -84,9 +95,9 @@ def notes(folder, build, _number=None, dist=None):
     cross = bool(full_tag(prev)) and full_tag(prev)[0] != mv
     if tested:
         t_en = ("- ✅ **Heltec T114: tested successfully on real hardware**, both with updates spreading from node to node over LoRa and with "
-                "a **directed remote update** aimed at a chosen repeater.\n- ⚠️ T096, RAK3401 and V4: not yet tested on hardware.")
+                "a **directed remote update** aimed at a chosen repeater.\n- ✅ **Heltec T096: tested successfully on real hardware.**\n- ⚠️ RAK3401 and V4: not yet tested on hardware.")
         t_hu = ("- ✅ **Heltec T114: valódi eszközön sikeresen tesztelve**, a LoRán node-ról node-ra terjedő frissítéssel és a kiválasztott "
-                "repeaterre küldött **távoli, irányított frissítéssel** is.\n- ⚠️ T096, RAK3401 és V4: eszközön még nincs tesztelve.")
+                "repeaterre küldött **távoli, irányított frissítéssel** is.\n- ✅ **Heltec T096: valódi eszközön sikeresen tesztelve.**\n- ⚠️ RAK3401 és V4: eszközön még nincs tesztelve.")
     else:
         t_en = ("- ✅ **Heltec T114:** updating over LoRa and **directed remote update** were tested successfully on real hardware with the "
                 "MeshCore 1.19.0 edition, which uses the same FUOTA code.\n- ⚠️ This MeshCore %s edition itself has not been tested on hardware yet, "
@@ -94,14 +105,16 @@ def notes(folder, build, _number=None, dist=None):
         t_hu = ("- ✅ **Heltec T114:** a LoRás frissítés és a **távoli, irányított frissítés** valódi eszközön sikeresen tesztelve a MeshCore "
                 "1.19.0-s kiadással, amely ugyanezt a FUOTA-kódot használja.\n- ⚠️ Maga ez a MeshCore %s-s kiadás eszközön még nincs tesztelve, "
                 "egyik lapon sem. Először olyan repeateren próbáld ki, amelyhez USB-n hozzáférsz." % mv)
+    n_en, n_hu = news(folder, build, False), news(folder, build, True)
     en = ["**[English](#english) | [Magyar](#magyar)**", "", "# English", "",
           "MeshCore **repeater** firmware that can be updated over LoRa, node to node, without visiting the site.", "",
           "- Base: [MeshCore %s](https://github.com/meshcore-dev/MeshCore/commit/%s) · build **%s** · firmware version `v%s-hcfb%d`" % (mv, sha, build, mv, number(build)),
           "- By **[HellCore-Mesh](https://github.com/HellCore-Mesh)**. Not open source: use, profit and sale only with written permission, see `LICENSE`.", "",
+          *(["## What's new", ""] + n_en + [""] if n_en else []),
           "## Test status", "", t_en, "",
           "## What it does", "",
           "- **Update over LoRa:** only the difference between the old and the new firmware travels, in a signed package (`.mcf`).",
-          "- **Node to node:** one repeater gets the package over USB, the neighbours fetch it from each other.",
+          "- **Node to node:** the package reaches the mesh over USB — uploaded to a seed repeater, or sent from a Companion radio with the HellCore FUOTA program — and the neighbours fetch it from each other.",
           "- **Directed update:** a chosen repeater can be updated through several hops, with every packet acknowledged. The PC program for this is not part of this release.",
           "- **Signature check:** only packages signed with the HellCore key are accepted.",
           "- **Automatic rollback:** if the new firmware does not start or hears no radio traffic, the old one comes back.",
@@ -127,10 +140,11 @@ def notes(folder, build, _number=None, dist=None):
           "MeshCore **repeater** firmware, amely LoRán, node-ról node-ra frissíthető, helyszíni kiszállás nélkül.", "",
           "- Alap: [MeshCore %s](https://github.com/meshcore-dev/MeshCore/commit/%s) · build: **%s** · firmware-verzió: `v%s-hcfb%d`" % (mv, sha, build, mv, number(build)),
           "- Készítette: **[HellCore-Mesh](https://github.com/HellCore-Mesh)**. Nem nyílt forráskódú: felhasználni, hasznot húzni belőle és értékesíteni csak írásos engedéllyel szabad, lásd: `LICENSE`.", "",
+          *(["## Újdonságok", ""] + n_hu + [""] if n_hu else []),
           "## Tesztek", "", t_hu, "",
           "## Mit tud", "",
           "- **Frissítés LoRán:** csak a régi és az új firmware különbsége megy át, aláírt csomagban (`.mcf`).",
-          "- **Node-ról node-ra:** egy repeater USB-n kapja meg a csomagot, a szomszédok egymástól töltik le.",
+          "- **Node-ról node-ra:** a csomag USB-n jut a hálózatba — vagy egy seed repeaterre töltve, vagy egy Companion rádióról a HellCore FUOTA programmal kiküldve —, a szomszédok pedig egymástól töltik le.",
           "- **Irányított frissítés:** egy kiválasztott repeater több ugráson át is frissíthető, csomagonkénti visszaigazolással. Az ehhez való PC-s program nem része a kiadásnak.",
           "- **Aláírás-ellenőrzés:** csak a HellCore kulcsával aláírt csomagot fogadja el.",
           "- **Automatikus visszaállás:** ha az új firmware nem indul el, vagy nem hall rádióforgalmat, visszatér a régi.",

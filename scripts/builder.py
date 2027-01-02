@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HellCore FUOTA builder 1.2.10 – LoRán frissíthető MeshCore repeaterek (a VS Code taskok ezt hívják, terminálból is megy).
+HellCore FUOTA builder 1.2.11 – LoRán frissíthető MeshCore repeaterek (a VS Code taskok ezt hívják, terminálból is megy).
 Csak Python 3.8+ kell; a többit magától telepíti:
   * .venv/ PlatformIO-val (+ numpy, cryptography, pyserial, esptool)
   * a MeshCore forrás (meshcore-dev/MeshCore, a hellcore.json meshcore_ref szerint: v1.19.0) -> .build/meshcore
@@ -524,7 +524,7 @@ def ask_mcf(a, bids):
         a.mcf = "no"
         return
     if not os.path.isfile(default_key()):
-        print("\nFrissítőcsomag (.mcf) nem készül: nincs itt az aláíró kulcs (fuota_release.key).")
+        print("\nFrissítőcsomag (.mcf) nem készül: nincs meg az aláíró kulcs (%s)." % KEY_HOME)
         a.mcf = "no"
         return
     if not sys.stdin or not sys.stdin.isatty():
@@ -577,18 +577,22 @@ def tool(args):
     run([vpy(), t] + args)
 
 
+# Az aláíró (privát) kulcs SOHA nem kerül a feltöltendő mappába: a saját felhasználó rejtett mappájában van, a builder onnan olvassa.
+KEY_HOME = os.path.join(os.path.expanduser("~"), ".hellcore", "fuota_release.key")
+
+
 def default_key():
-    """A frissítőcsomag aláíró (privát) kulcsa: ebben a mappában, vagy eggyel feljebb (így a két verzió közösen használhatja).
-    A .gitignore kizárja a git-ből."""
-    top = os.path.join(os.path.dirname(REPO), "fuota_release.key")
-    here = os.path.join(REPO, "fuota_release.key")
-    return top if os.path.isfile(top) and not os.path.isfile(here) else here
+    """A frissítőcsomag aláíró kulcsa: ~/.hellcore, majd a régi helyek. Ha sehol nincs: ~/.hellcore."""
+    for p in (KEY_HOME, os.path.join(REPO, "fuota_release.key"), os.path.join(os.path.dirname(REPO), "fuota_release.key")):
+        if os.path.isfile(p):
+            return p
+    return KEY_HOME
 
 
 def check_key(key):
     """A kulcs a repeaterekbe épített nyilvános kulcs párja-e: másik kulccsal a csomópontok elutasítanák a frissítőcsomagot."""
     if not os.path.isfile(key):
-        die("nincs meg az aláíró kulcs: %s\nMásold ide a meglévő fuota_release.key fájlt (vagy add meg: --key <fájl>)." % key)
+        die("nincs meg az aláíró kulcs: %s\nOda tedd vissza a mentésből, ne a builder mappájába, mert az felkerülhet a GitHubra (vagy add meg: --key <fájl>)." % key)
     os.makedirs(BUILD, exist_ok=True)
     tmp = os.path.join(BUILD, "kulcs_ellenorzes_%d.h" % os.getpid())
     try:
@@ -611,10 +615,11 @@ def cmd_keygen(a):
         die("a kulcs már létezik: %s és repeater/keys/fuota_pubkey.h – nem írom felül." % key)
     if os.path.isfile(pub):
         die("a repeater/keys/fuota_pubkey.h már megvan, de a hozzá tartozó privát kulcs nincs itt: %s\n"
-            "Másold ide a meglévő fuota_release.key fájlt. Új kulccsal a kint lévő repeaterek nem fogadnák el a frissítést." % key)
+            "Oda tedd vissza a mentésből. Új kulccsal a kint lévő repeaterek nem fogadnák el a frissítést." % key)
     if os.path.isfile(key):
         tool(["pubkey-header", "--key", key, "--header", pub])
     else:
+        os.makedirs(os.path.dirname(os.path.abspath(key)), mode=0o700, exist_ok=True)
         tool(["keygen", "--key", key, "--header", pub])
     say("Privát kulcs: %s -> készíts róla mentést, NE add oda senkinek! Nyilvános: repeater/keys/fuota_pubkey.h -> commitold." % key)
 
@@ -649,7 +654,26 @@ def cmd_campaign(a):
     ensure_venv()
     if build_int(a.frm) >= build_int(a.to):
         die("a --from (%s) kisebb legyen, mint a --to (%s)" % (a.frm, a.to))
-    make_campaign(a.board, a.frm, a.to, a.key)
+    if a.board != "all":
+        return make_campaign(a.board, a.frm, a.to, a.key)
+    check_key(a.key or default_key())        # előre, hogy ne eszközönként derüljön ki
+    res = []
+    for b in boards()["boards"]:
+        if not b.get("fuota"):
+            continue
+        say("Frissítőcsomag: %s, b%s -> b%s" % (b["id"], a.frm, a.to))
+        try:
+            make_campaign(b["id"], a.frm, a.to, a.key)
+            res.append((b["id"], True))
+        except SystemExit as e:              # egy hiányzó vagy túl nagy csomag miatt a többi még elkészül
+            if isinstance(e.code, str):
+                print(e.code)
+            res.append((b["id"], False))
+    say("Összesítés, b%s -> b%s" % (a.frm, a.to))
+    for bid, ok in res:
+        print("  %-12s %s" % (bid, "kész" if ok else "NEM SIKERÜLT (lásd fent)"))
+    if not all(ok for _, ok in res):
+        sys.exit(1)
 
 
 def make_campaign(bid, frm, to, key=None):
@@ -729,35 +753,17 @@ def need_gh():
 
 
 def cmd_release(a):
-    d = out_dir_of("repeater", a.build)
-    files = sorted(os.path.basename(f) for f in glob.glob(os.path.join(d, "hellcore-*")) if f.endswith((".uf2", ".bin", ".mcf", "-ota.zip")))
-    if not any(f.endswith((".uf2", ".bin")) for f in files):
-        die("nincs kész firmware: %s – előbb: FUOTA: Build (repeater)" % os.path.relpath(d, REPO))
-    with open(os.path.join(d, "SHA256SUMS.txt"), "w") as f:
-        for n in files:
-            f.write("%s  %s\n" % (hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest(), n))
-    os.makedirs(BUILD, exist_ok=True)
-    notes = os.path.join(BUILD, "release-b%s.md" % a.build)
-    import release      # scripts/release.py: ugyanazt a kétnyelvű leírást használja a workflow is
-    open(notes, "w", encoding="utf-8").write(release.notes(REPO, a.build, build_int(a.build), d))
-    up = [os.path.join(d, n) for n in files + ["SHA256SUMS.txt"]] + [os.path.join(REPO, n) for n in ("LICENSE", "THIRD-PARTY-LICENSES.txt")]
-    tag = release.tag(REPO, a.build)
-    say("Ezek kerülnek a(z) %s release-be:" % tag)
-    for f in up:
-        print("  %8.0f KB  %s" % (os.path.getsize(f) / 1024.0, os.path.relpath(f, REPO)))
-    repo = need_gh()
-    if not repo:
-        say("Kézzel is feltöltheted: a GitHubon Releases -> Draft a new release, tag: %s; húzd be a fenti fájlokat.\n"
-            "A leírás szövege: %s" % (tag, os.path.relpath(notes, REPO)))
-        sys.exit(1)
-    print("\nRepó: %s (%s)" % (repo[0], "NYILVÁNOS – bárki letöltheti" if repo[1] == "PUBLIC" else "nem nyilvános"))
-    if input("Közzéteszem? Írd be: igen > ").strip().lower() != "igen":
-        die("megszakítva, semmi sem került fel")
-    cmd = ["gh", "release", "create", tag] + up + ["--title", release.title(REPO, a.build), "--notes-file", notes]
-    if a.prerelease == "igen":
-        cmd.append("--prerelease")
-    run(cmd, cwd=REPO)
-    say("Kész: https://github.com/%s/releases/tag/%s" % (repo[0], tag))
+    """Csak a megváltozott forrásfájlok, a friss leírás és az új kiadás feltöltése. A feltöltő nincs a nyilvános repóban."""
+    try:
+        import feltoltes
+    except ImportError:
+        die("a feltöltő nem része a nyilvános forrásnak. Kiadás a GitHubon: Actions -> FUOTA release, lásd docs/BUILDING.hu.md")
+    try:
+        feltoltes.main(sys.modules[__name__], a.build and build_int(a.build), a.prerelease == "igen", a.felulir)
+    except RuntimeError as e:
+        die("a GitHub nem fogadta el: %s" % e)
+    except KeyboardInterrupt:
+        die("megszakítva")
 
 
 def cmd_secrets(a):
@@ -808,8 +814,10 @@ def main():
     sp = p.add_subparsers(dest="cmd", required=True)
     k = sp.add_parser("setup"); k.add_argument("--ref"); k.set_defaults(fn=cmd_setup)
     sp.add_parser("secrets", help="az aláíró kulcs feltöltése a GitHub titkai közé").set_defaults(fn=cmd_secrets)
-    k = sp.add_parser("release", help="a helyben készült firmware feltöltése GitHub release-be")
-    k.add_argument("--build", type=build_label, required=True); k.add_argument("--prerelease", choices=["igen", "nem"], default="nem")
+    k = sp.add_parser("release", help="a változások, a friss leírás és az új kiadás feltöltése a GitHubra")
+    k.add_argument("--build", type=build_label, help="elhagyható: a legutóbbi kiadás utáni szám")
+    k.add_argument("--prerelease", choices=["igen", "nem"], default="igen")
+    k.add_argument("--felulir", action="store_true", help="a GitHubon közben módosított fájlokat is felülírja")
     k.set_defaults(fn=cmd_release)
     sp.add_parser("ci", help="VS Code taskok létrehozása (scripts/ci -> .vscode)").set_defaults(fn=cmd_ci)
     sp.add_parser("list").set_defaults(fn=cmd_list)
@@ -823,7 +831,8 @@ def main():
     k.set_defaults(fn=cmd_build)
     k = sp.add_parser("keygen"); k.add_argument("--key"); k.set_defaults(fn=cmd_keygen)
     for name, fn in (("campaign", cmd_campaign), ("upload", cmd_upload)):
-        k = sp.add_parser(name); k.add_argument("--board", required=True)
+        k = sp.add_parser(name)
+        k.add_argument("--board", required=True, help="pl. heltec_t114; campaign: all = minden eszköz")
         k.add_argument("--from", dest="frm", type=build_label); k.add_argument("--to", type=build_label)
         k.add_argument("--key"); k.add_argument("--port"); k.add_argument("--file"); k.set_defaults(fn=fn)
     k = sp.add_parser("flash"); k.add_argument("--mode", choices=["fuota", "repeater"], default="fuota", help="elhagyható, csak repeater készül")

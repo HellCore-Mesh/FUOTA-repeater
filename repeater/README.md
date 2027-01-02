@@ -22,6 +22,6 @@ A `HAS_T096`, `HAS_T114` ... magát a lapot jelöli.
 `lowpower <5|10|15|30|60|3h|5h|10h|off>`. A teljes lista: [docs/COMMANDS.hu.md](../docs/COMMANDS.hu.md). Amíg nincs beállítva érzékelő, csak az akku és a processzor hőmérséklete megy.
 
 ## FUOTA (repeaterek)
-Egyszer: **FUOTA: Kulcs létrehozása** (privát kulcs: `fuota_release.key` a builder mappájában vagy eggyel feljebb, a `.gitignore` kizárja, ne add tovább; `repeater/keys/fuota_pubkey.h` commitolható).
+Egyszer: **FUOTA: Kulcs létrehozása** (privát kulcs: `~/.hellcore/fuota_release.key`, a builder onnan olvassa; ebbe a mappába ne másold, ne add tovább; `repeater/keys/fuota_pubkey.h` commitolható).
 A kint lévő eszköz build számát add meg `--from`-nak; az új szám legyen nagyobb. Az `out` mappát ne töröld, a régi firmware kell a frissítőcsomaghoz.
 Frissítéshez: build az új számmal -> **FUOTA: Frissítőcsomag készítése** (régi -> új; előtte ellenőrzi, hogy a kulcs a `fuota_pubkey.h` párja) -> **Frissítőcsomag feltöltése** egy csomópontra, onnan LoRa-n terjed.

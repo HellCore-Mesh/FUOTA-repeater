@@ -1,6 +1,6 @@
 HELLCORE FUOTA REPEATER – CLI PARANCSOK
 =======================================
-HellCore FUOTA builder 1.2.10, MeshCore 1.19.0 (a2921870).
+HellCore FUOTA builder 1.2.11, MeshCore 1.19.0 (a2921870).
 
 Jelölések:
   <x>        kötelező érték            [x]   elhagyható

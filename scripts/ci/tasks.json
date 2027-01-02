@@ -129,7 +129,7 @@
     },
     {
       "label": "FUOTA: Kulcs létrehozása",
-      "detail": "Egyszer! Privát kulcs: fuota_release.key (a builder mappájában), nyilvános: repeater/keys/fuota_pubkey.h",
+      "detail": "Egyszer! Privát kulcs: ~/.hellcore/fuota_release.key, nyilvános: repeater/keys/fuota_pubkey.h",
       "type": "process",
       "command": "sh",
       "args": [
@@ -167,7 +167,7 @@
         "${workspaceFolder}/scripts/run.sh",
         "campaign",
         "--board",
-        "${input:fboard}",
+        "${input:fboard_mcf}",
         "--from",
         "${input:from}",
         "--to",
@@ -183,7 +183,7 @@
           "${workspaceFolder}\\scripts\\run.ps1",
           "campaign",
           "--board",
-          "${input:fboard}",
+          "${input:fboard_mcf}",
           "--from",
           "${input:from}",
           "--to",
@@ -247,17 +247,13 @@
       }
     },
     {
-      "label": "GitHub: Release a kész buildből",
-      "detail": "A helyben készült firmware és frissítőcsomag feltöltése; előtte megmutatja, mi kerül fel, és rákérdez",
+      "label": "GitHub: Újdonságok és új kiadás feltöltése",
+      "detail": "Csak a megváltozott fájlok, a friss leírás (CHANGELOG.md) és az új build kiadása; feltöltés előtt megmutatja és rákérdez",
       "type": "process",
       "command": "sh",
       "args": [
         "${workspaceFolder}/scripts/run.sh",
-        "release",
-        "--build",
-        "${input:build}",
-        "--prerelease",
-        "${input:prerelease}"
+        "release"
       ],
       "windows": {
         "command": "powershell.exe",
@@ -267,11 +263,7 @@
           "Bypass",
           "-File",
           "${workspaceFolder}\\scripts\\run.ps1",
-          "release",
-          "--build",
-          "${input:build}",
-          "--prerelease",
-          "${input:prerelease}"
+          "release"
         ]
       },
       "options": {
@@ -497,6 +489,34 @@
       "default": "heltec_t096:repeater"
     },
     {
+      "id": "fboard_mcf",
+      "type": "pickString",
+      "description": "Frissítőcsomag: melyik eszközhöz?",
+      "options": [
+        {
+          "label": "MIND – az összes eszközhöz egymás után",
+          "value": "all"
+        },
+        {
+          "label": "Heltec T096",
+          "value": "heltec_t096"
+        },
+        {
+          "label": "Heltec T114",
+          "value": "heltec_t114"
+        },
+        {
+          "label": "RAK3401",
+          "value": "rak3401"
+        },
+        {
+          "label": "Heltec V4 (OLED)",
+          "value": "heltec_v4"
+        }
+      ],
+      "default": "all"
+    },
+    {
       "id": "fboard",
       "type": "pickString",
       "description": "Board (FUOTA repeater)",
@@ -525,16 +545,6 @@
       "type": "promptString",
       "description": "Soros port (üres = automatikus), pl. COM5 vagy /dev/ttyACM0",
       "default": ""
-    },
-    {
-      "id": "prerelease",
-      "type": "pickString",
-      "description": "Előzetes (pre-release) jelölés?",
-      "options": [
-        "nem",
-        "igen"
-      ],
-      "default": "nem"
     }
   ]
 }

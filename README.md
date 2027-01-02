@@ -10,6 +10,17 @@ This repository holds the source of the edition based on [MeshCore](https://gith
 
 > **Not open source.** Use requires the author's written permission; commercial use is prohibited: [LICENSE](LICENSE).
 
+<!-- kiadas -->
+## Latest release
+
+**[HellCore 17 – MeshCore 1.19.0 (b117)](https://github.com/HellCore-Mesh/FUOTA-repeater/releases/tag/v1.19.0-hcfb117)**
+
+- **Fixed: a repeater could stay deaf after `lowpower` sleep.** The SX1262 radio lost its frequency and modem settings while asleep, so the repeater heard nothing until it was restarted. The settings are now kept, checked on waking, and the device restarts by itself if they were lost.
+- A packet being transmitted is no longer cut off by going to sleep.
+- Logging in while an update is spreading is more reliable: login and command replies are sent before update data.
+- ⚠️ The sleep fix has been checked in simulation, not yet on real hardware. On build 116 and older keep `lowpower` turned off.
+<!-- /kiadas -->
+
 ## Features
 
 ```
@@ -22,7 +33,7 @@ This repository holds the source of the edition based on [MeshCore](https://gith
 - **Directed update:** a chosen repeater can be updated remotely over several hops. The PC program for it is not in this repository.
 - **Sensors and deep sleep:** DHT11, DS18B20 and I2C sensors and a `lowpower` mode, configured with commands.
 
-**Tested on hardware:** on the Heltec T114, both updates spreading over LoRa and directed remote updates were successful.
+**Tested on hardware:** on the Heltec T114, both updates spreading over LoRa and directed remote updates were successful. The Heltec T096 was tested successfully too.
 
 ## Devices
 

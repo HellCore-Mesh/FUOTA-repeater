@@ -221,7 +221,8 @@ def wire_hcext(mc):
         die("MyMesh::loop not found")
     s = s[:m.end()] + ('#ifdef MESHCORE_HCEXT\n  {\n    bool fuota_trial = false;\n'
                        '  #ifdef MESHCORE_FUOTA\n    fuota_trial = fuota && fuota->inTrial();\n  #endif\n'
-                       '    hcx.loop(_mgr->getOutboundTotal() > 0, fuota_trial);   // lowpower: here it may sleep\n  }\n#endif\n') + s[m.end():]
+                       '    // lowpower: here it may sleep; a packet still on air counts as queued too\n'
+                       '    hcx.loop(_mgr->getOutboundTotal() > 0 || !_radio->isInRecvMode(), fuota_trial);\n  }\n#endif\n') + s[m.end():]
     m = re.search(r"bool MyMesh::hasPendingWork\(\) const\s*\{\n", s)
     if not m:
         die("MyMesh::hasPendingWork not found")
@@ -260,10 +261,40 @@ def wire_hcext(mc):
          '    _display->print(hc_ui_status());\n#endif\n')
 
 
+def wire_radio_sleep(mc):
+    """lowpower: alvás a rádió beállításainak megtartásával, ébredéskor ellenőrzéssel (repeater/overlay/hcext_src/HcRadioSleep.h)."""
+    p = os.path.join(mc, "src/helpers/radiolib/CustomSX1262Wrapper.h")
+    if "lpWake" in open(p, encoding="utf-8").read():
+        return
+    edit(p, '#include "SX126xReset.h"\n',
+         '#include "SX126xReset.h"\n#ifdef MESHCORE_HCEXT\n  #include <helpers/hcext/HcRadioSleep.h>\n#endif\n')
+    edit(p, '  virtual void powerOff() override {\n',
+         '#ifdef MESHCORE_HCEXT\n'
+         '  bool _lp_boost = false;\n'
+         '  void lpSleep() {\n'
+         '    _lp_boost = getRxBoostedGainMode();      // ezt a regisztert az alvás nem őrzi meg\n'
+         '    idle();\n'
+         '    ((CustomSX1262 *)_radio)->sleep(true);   // meleg alvás: a beállítások megmaradnak\n'
+         '  }\n'
+         '  // false: a rádió elvesztette a beállításait, a hívónak újra kell indítania az eszközt\n'
+         '  bool lpWake() {\n'
+         '    CustomSX1262 *r = (CustomSX1262 *)_radio;\n'
+         '    r->standby();\n'
+         '    sx126xResetAGC(r, _lp_boost);\n'
+         '    bool ok = hcRadioConfigOk(r);\n'
+         '    if (ok) setParams(r->freqMHz, r->bandwidthKhz, r->spreadingFactor, r->codingRate + 4);\n'
+         '    idle();                                  // a következő körben újra vételre áll\n'
+         '    _noise_floor = 0; _num_floor_samples = 0; _floor_sample_sum = 0;\n'
+         '    return ok;\n'
+         '  }\n#endif\n'
+         '  virtual void powerOff() override {\n')
+
+
 def fuota_device_guards(mc):
     """A bekötött részek feltétele: #if defined(HAS_FUOTA_T096) || defined(HAS_FUOTA_T114) || ..."""
     rp = os.path.join(mc, "examples/simple_repeater")
-    for p in [os.path.join(rp, f) for f in ("MyMesh.h", "MyMesh.cpp", "main.cpp")] + [ui_file(mc)]:
+    for p in [os.path.join(rp, f) for f in ("MyMesh.h", "MyMesh.cpp", "main.cpp")] + [
+            ui_file(mc), os.path.join(mc, "src/helpers/radiolib/CustomSX1262Wrapper.h")]:
         s = open(p, encoding="utf-8").read()
         open(p, "w", encoding="utf-8").write(re.sub(r"#ifdef MESHCORE_(?:FUOTA|HCEXT)\b", FUOTA_IF, s))
 
@@ -446,6 +477,7 @@ def main():
         check_fuota_boards(b)
     wire_fuota_repeater(mc)
     wire_hcext(mc)
+    wire_radio_sleep(mc)
     fuota_device_guards(mc)
     for v in sorted({b["variant"] for b in sel}):
         fix_undef_flags(mc, v)

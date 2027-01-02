@@ -38,7 +38,7 @@ b) Telepítés: a "HellCore: Telepítés (setup)" task magától lefut. Ha nem i
    Terminal -> Run Task... -> HellCore: Telepítés (setup). Az első alkalom percekig tart, és internet kell hozzá.
 
 c) Aláíró kulcs:
-   - A privát kulcs helye: fuota_release.key  (ebben a mappában vagy eggyel feljebb; ezt ne add tovább)
+   - A privát kulcs helye: ~/.hellcore/fuota_release.key  (a builder onnan olvassa; ebbe a mappába ne másold, és ne add tovább)
    - A nyilvános kulcs:    repeater/keys/fuota_pubkey.h
    Ha a fuota_release.key már megvan (amivel a b104–b107 készült), NE készíts újat!
    Csak akkor futtasd a Terminal -> Run Task... -> FUOTA: Kulcs létrehozása taskot,
